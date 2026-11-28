@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جزوه تعاملی تحلیل پخش بار در سیستم‌های قدرت (PFE, GS, NR, DNR, FDNR, DCPF)</title>
+
+  <!-- Tailwind CSS with Class-Based Dark Mode -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Persian Academic Font: Vazirmatn -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
+
+  <!-- KaTeX for High-Precision Mathematical Typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Isolated LTR blocks for inline and display equations */
+    .math-inline {
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: isolate;
+      padding: 0 2px;
+    }
+
+    .math-block {
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 10px 8px;
+    }
+
+    /* Equation numbering wrapper */
+    .eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 12px 0;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+    .eq-row .eq-content {
+      flex: 1;
+      direction: ltr;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .eq-row .eq-num {
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0.7;
+    }
+
+    /* Custom Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+    }
+    .dark input[type="range"] {
+      background: #334155;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 2px solid #ffffff;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Responsive Interactive Canvas */
+    canvas.lab-canvas {
+      display: block;
+      width: 100%;
+      border-radius: 12px;
+    }
+
+    /* Subtle pulse for frozen FDNR matrix */
+    @keyframes crystalGlow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.5), 0 8px 24px -6px rgba(14, 165, 233, 0.2); }
+      50% { box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.9), 0 12px 30px -4px rgba(14, 165, 233, 0.35); }
+    }
+    .frozen-state {
+      animation: crystalGlow 2.4s infinite ease-in-out;
+    }
+
+    /* Active TOC link indicator */
+    .toc-link.active {
+      background-color: rgba(37, 99, 235, 0.12);
+      color: #1d4ed8;
+      border-right: 3px solid #2563eb;
+      font-weight: 700;
+    }
+    .dark .toc-link.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-right: 3px solid #38bdf8;
+    }
+
+    /* Clean printing styles */
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      main { margin: 0 !important; max-width: 100% !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-200 transition-colors duration-200">
+
+  <!-- ====================================================================== -->
+  <!-- TOP NAVIGATION HEADER                                                  -->
+  <!-- ====================================================================== -->
+  <header class="no-print sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Mobile TOC Button -->
+      <div class="flex items-center gap-3">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200" aria-label="فهرست فصول">
+          ☰
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-indigo-600 text-white flex items-center justify-center font-black text-lg shadow-md">
+          ⚡
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white leading-tight">
+            جزوه تعاملی تحلیل پخش بار در سیستم‌های قدرت
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            مرجع آموزشی جامع منطبق بر کتب عابدی [۱] و سعادت [۲]
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls: Notation Switcher, Theme Switcher, Print -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Notation Toggle -->
+        <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 text-xs">
+          <button id="not-btn-abedi" onclick="setNotation('abedi')" class="px-2.5 py-1.5 rounded-lg font-bold transition bg-blue-600 text-white shadow-sm">
+            نماد عابدی (H,M,N,L)
+          </button>
+          <button id="not-btn-saadat" onclick="setNotation('saadat')" class="px-2.5 py-1.5 rounded-lg font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+            نماد سعادت (J₁..J₄)
+          </button>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="btn-theme" onclick="toggleTheme()" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🌙 حالت شب
+        </button>
+
+        <!-- Print Button -->
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          🖨 چاپ / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar()" class="no-print fixed inset-0 bg-slate-950/50 z-40 hidden lg:hidden"></div>
+
+  <!-- ====================================================================== -->
+  <!-- MAIN LAYOUT: SIDEBAR TOC + ACADEMIC CONTENT                            -->
+  <!-- ====================================================================== -->
+  <div class="max-w-[1440px] mx-auto px-4 py-6 flex gap-6 items-start">
+
+    <!-- Sidebar Table of Contents -->
+    <aside id="sidebar-toc" class="no-print fixed lg:sticky top-0 lg:top-20 right-0 z-50 lg:z-20 w-72 h-full lg:h-[calc(100vh-6rem)] bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-l lg:border-l-0 border-slate-200 dark:border-slate-800 p-4 lg:p-0 transform translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto shrink-0">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <span class="text-xs font-extrabold text-slate-900 dark:text-white">فهرست سرفصل‌های جزوه</span>
+          <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-slate-700 text-sm">✕</button>
+        </div>
+        <nav class="space-y-1 text-xs" id="toc-nav">
+          <a href="#sec-intro" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۱: مبانی و معادلات پخش بار (PFE)</a>
+          <a href="#sec-iterative" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۲: چرایی نیاز به روش‌های تکراری</a>
+          <a href="#sec-gs" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۳: روش گوس-سایدل (GS)</a>
+          <a href="#sec-nr" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۴: نیوتن-رافسون دکارتی و قطبی</a>
+          <a href="#sec-dnr" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۵: روش مجزا (DNR / NR#4)</a>
+          <a href="#sec-fdnr" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۶: روش مجزای سریع (FDNR / NR#5)</a>
+          <a href="#sec-dcpf" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۷: پخش بار دی‌سی (DCPF)</a>
+          <a href="#sec-summary" onclick="closeMobileSidebar()" class="toc-link block px-3 py-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">فصل ۸: جمع‌بندی، آزمون و مراجع</a>
+        </nav>
+
+        <!-- Study Progress Bar -->
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+            <span>پیشرفت مطالعه جزوه</span>
+            <span id="read-progress-text" class="font-mono font-bold text-blue-600 dark:text-sky-400">0%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+            <div id="read-progress-bar" class="h-full bg-blue-600 dark:bg-sky-400 transition-all duration-150" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Academic Content Column -->
+    <main class="flex-1 min-w-0 space-y-8 pb-20">
+
+      <!-- Cover / Academic Header Card -->
+      <section class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-10 shadow-sm relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-l from-blue-700 via-sky-500 to-violet-600"></div>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+            مهندسی برق - قدرت
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            درس بررسی سیستم‌های قدرت
+          </span>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            نسخه تعاملی و شبیه‌سازی‌شده
+          </span>
+        </div>
+
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white leading-relaxed mb-4">
+          تحلیل جامع و اثبات ریاضی روش‌های حل معادلات پخش بار در سیستم‌های قدرت الکتریکی
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-8 text-justify mb-6">
+          این جزوه تعاملی با هدف تبیین دقیق، مفهومی و ریاضی مسئله <strong>پخش بار (Power Flow Analysis)</strong> تدوین شده است. در طول هشت فصل، سیر تکامل الگوریتم‌های عددی از تدوین معادلات غیرخطی پخش بار تا روش‌های کلاسیک (گوس-سایدل و نیوتن-رافسون در مختصات دکارتی و قطبی) و روش‌های تقریبی و خطی‌شده (DNR، FDNR و DCPF) همراه با شبیه‌سازهای محاسباتی زنده و اثبات‌های گام‌به‌گام منطبق بر مراجع دانشگاهی ارائه می‌گردد.
+        </p>
+
+        <!-- Roadmap Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-center text-xs">
+          <a href="#sec-intro" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition font-bold">۱. معادلات PFE</a>
+          <a href="#sec-iterative" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition font-bold">۲. غیرخطی بودن</a>
+          <a href="#sec-gs" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition font-bold">۳. گوس-سایدل</a>
+          <a href="#sec-nr" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-blue-500 transition font-bold">۴. نیوتن-رافسون</a>
+          <a href="#sec-dnr" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-amber-500 transition font-bold">۵. روش DNR</a>
+          <a href="#sec-fdnr" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-sky-500 transition font-bold">۶. روش FDNR</a>
+          <a href="#sec-dcpf" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 hover:border-violet-500 transition font-bold">۷. روش DCPF</a>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 1: POWER FLOW FUNDAMENTALS, Y_BUS & BUS CLASSIFICATION     -->
+      <!-- ================================================================== -->
+      <section id="sec-intro" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-black text-sm">۱</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل اول: مبانی، اهداف و معادلات پخش بار (PFE)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">مدل‌سازی شبکه در سیستم پریونیت، ماتریس ادمیتانس و دسته‌بندی شین‌ها [۱، فصول ۱۵ و ۱۶]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            <strong>مسئله پخش بار (Power Flow یا Load Flow)</strong> به معنای حل دستگاه معادلات جبری حاکم بر سیستم قدرت در شرایط <strong>سه‌فاز متعادل، حالت ماندگار (مانا) و توالی فاز مثبت</strong> است. تمامی معادلات بر مبنای مدل تک‌فاز معادل (Per-Phase Model - PPM) در حوزه فازور و در سیستم <strong>پریونیت (PUS)</strong> تدوین می‌شوند [۱، ص ۱۶۱]. با حل معادلات پخش بار (PFE)، مهندس قدرت به چهار دسته اطلاعات حیاتی دست می‌یابد:
+          </p>
+          <ul class="list-disc pr-6 space-y-1.5 text-sm">
+            <li><strong>پروفیل ولتاژ شین‌ها:</strong> تعیین دامنه و زاویه فاز ولتاژ در کلیه شین‌ها جهت پایش اضافه ولتاژ یا افت ولتاژ خارج از محدوده مجاز (معمولاً <span class="math-inline" data-k="0.95 \le |V_i| \le 1.05\text{ pu}"></span>).</li>
+            <li><strong>جریان و توان عبوری خطوط و ترانسفورماتورها:</strong> شناسایی تجهیزات در معرض اضافه‌بار (Overload) و محاسبه تلفات اهمی (<span class="math-inline" data-k="RI^2"></span>) و راکتیو (<span class="math-inline" data-k="XI^2"></span>).</li>
+            <li><strong>توان تولیدی نیروگاه‌ها:</strong> تعیین توان اکتیو و راکتیو مورد نیاز ژنراتورها جهت تأمین بارها و تلفات شبکه.</li>
+            <li><strong>برنامه‌ریزی و تحلیل پیشامدهای اضطراری (Contingency Analysis):</strong> بررسی اثر خروج خط، ترانسفورماتور یا واحد تولیدی و طراحی توسعه آینده شبکه.</li>
+          </ul>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-3">۱-۱. استخراج معادلات پخش بار از قانون جریان کیرشهف (KCL)</h3>
+          <p>
+            در یک شبکه انتقال شامل <span class="math-inline" data-k="n"></span> شین، با اعمال قانون جریان کیرشهف در هر شین <span class="math-inline" data-k="i"></span>، جریان خالص تزریقی به شین (<span class="math-inline" data-k="I_i = I_{gi} - I_{Di}"></span>) از طریق ماتریس ادمیتانس شین (<span class="math-inline" data-k="[Y_{bus}]"></span>) به ولتاژ شین‌ها مرتبط می‌شود [۱، رابطه ۱۵-۶]:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="I_i = \frac{S_i^*}{V_i^*} = \frac{P_i - jQ_i}{V_i^*} = \sum_{q=1}^{n} Y_{iq} V_q \qquad (i = 1, 2, \dots, n)"></div>
+            <span class="eq-num">(۱-۱)</span>
+          </div>
+
+          <p>
+            که در آن <span class="math-inline" data-k="P_i = P_{gi} - P_{Di}"></span> و <span class="math-inline" data-k="Q_i = Q_{gi} - Q_{Di}"></span> به ترتیب توان‌های اکتیو و راکتیو خالص تزریقی به شین <span class="math-inline" data-k="i"></span> هستند. با قرار دادن فرم قطبی ولتاژها <span class="math-inline" data-k="V_i = |V_i|e^{j\delta_i}"></span> و درایه‌های ماتریس ادمیتانس <span class="math-inline" data-k="Y_{iq} = |Y_{iq}|e^{j\theta_{iq}} = G_{iq} + jB_{iq}"></span> و تفکیک بخش‌های حقیقی و موهومی، به <span class="math-inline" data-k="2n"></span> معادله اصلی پخش بار در مختصات قطبی می‌رسیم [۱، روابط ۱۶-۷ و ۱۶-۸]؛ [۲، روابط ۶-۵۲ و ۶-۵۳]:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="P_i = \text{Real}\!\left\{ V_i^* \sum_{q=1}^{n} Y_{iq} V_q \right\} = \sum_{q=1}^{n} |V_i||V_q||Y_{iq}| \cos(\delta_i - \delta_q - \theta_{iq})"></div>
+            <span class="eq-num">(۱-۲)</span>
+          </div>
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="Q_i = -\text{Imag}\!\left\{ V_i^* \sum_{q=1}^{n} Y_{iq} V_q \right\} = \sum_{q=1}^{n} |V_i||V_q||Y_{iq}| \sin(\delta_i - \delta_q - \theta_{iq})"></div>
+            <span class="eq-num">(۱-۳)</span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-3">۱-۲. دسته‌بندی شین‌ها (تطبیق تعداد معادلات و مجهولات)</h3>
+          <p>
+            در هر شین چهار متغیر <span class="math-inline" data-k="(P_i, Q_i, |V_i|, \delta_i)"></span> وجود دارد؛ بنابراین در یک شبکه <span class="math-inline" data-k="n"></span> شینه مجموعاً <span class="math-inline" data-k="4n"></span> متغیر و تنها <span class="math-inline" data-k="2n"></span> معادله داریم. جهت حل‌پذیری دستگاه معادلات، باید در هر شین دقیقاً <strong>دو متغیر معلوم (Specified)</strong> و <strong>دو متغیر مجهول</strong> تعریف شود [۱، ص ۱۸۷-۲۰۱].
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 1: BUS CLASSIFICATION & Y_BUS BUILDER -->
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Interactive Bus Type Explorer -->
+          <div class="lg:col-span-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۱-الف: بررسی انواع شین‌ها</h4>
+              <span class="text-[11px] text-blue-600 dark:text-sky-400 font-semibold">روی هر شین کلیک کنید</span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-4">
+              <button id="bus-tab-slb" onclick="selectBusType('slb')" class="p-2.5 rounded-xl text-xs font-extrabold border transition bg-blue-600 text-white border-blue-600 shadow-sm">
+                شین مرجع (SLB)
+              </button>
+              <button id="bus-tab-pvb" onclick="selectBusType('pvb')" class="p-2.5 rounded-xl text-xs font-extrabold border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500">
+                شین تولید (PVB)
+              </button>
+              <button id="bus-tab-pqb" onclick="selectBusType('pqb')" class="p-2.5 rounded-xl text-xs font-extrabold border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500">
+                شین بار (PQB)
+              </button>
+            </div>
+
+            <div id="bus-detail-box" class="space-y-3 text-xs leading-7"></div>
+          </div>
+
+          <!-- Interactive Y_bus Topology Switcher -->
+          <div class="lg:col-span-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۱-ب: تشکیل و اسپارس بودن <span class="math-inline" data-k="[Y_{bus}]"></span></h4>
+              <span class="text-[11px] text-slate-500 dark:text-slate-400">خطوط را وصل/قطع کنید</span>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mb-3 text-xs">
+              <button id="btn-line-12" onclick="toggleYbusLine('12')" class="px-3 py-1.5 rounded-lg font-bold border transition bg-emerald-600 text-white border-emerald-600">خط ۱-۲ (y = -j5): وصل</button>
+              <button id="btn-line-13" onclick="toggleYbusLine('13')" class="px-3 py-1.5 rounded-lg font-bold border transition bg-emerald-600 text-white border-emerald-600">خط ۱-۳ (y = -j4): وصل</button>
+              <button id="btn-line-23" onclick="toggleYbusLine('23')" class="px-3 py-1.5 rounded-lg font-bold border transition bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600">خط ۲-۳ (y = -j2): قطع</button>
+            </div>
+
+            <div id="ybus-live-display" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2.5 leading-6">
+              <strong>قاعده ساخت:</strong> درایه قطری <span class="math-inline" data-k="Y_{ii}"></span> برابر مجموع ادمیتانس‌های متصل به شین <span class="math-inline" data-k="i"></span> و درایه غیرقطری <span class="math-inline" data-k="Y_{iq}"></span> برابر منفی ادمیتانس بین شین‌های <span class="math-inline" data-k="i"></span> و <span class="math-inline" data-k="q"></span> است. با قطع خط ۲-۳، درایه‌های <span class="math-inline" data-k="Y_{23}=Y_{32}=0"></span> شده و خاصیت <strong>تنک بودن (Sparsity)</strong> ماتریس نمایان می‌شود.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 2: WHY DO WE NEED ITERATIVE NUMERICAL METHODS?             -->
+      <!-- ================================================================== -->
+      <section id="sec-iterative" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm">۲</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل دوم: چرایی نیاز به روش‌های عددی مبتنی بر تکرار</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">ریشه ریاضی غیرخطی بودن معادلات پخش بار و فلسفه همگرایی تکراری [۱، ص ۱۸۴ و ۱۸۶]</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+            <p>
+              در تحلیل مدارهای الکتریکی خطی، اگر منابع جریان تزریقی به گره‌ها معلوم باشند، معادله گره به صورت خطی <span class="math-inline" data-k="[I] = [Y_{bus}][V]"></span> بوده و ولتاژ گره‌ها به‌صورت مستقیم از رابطه <span class="math-inline" data-k="[V] = [Y_{bus}]^{-1}[I]"></span> در یک مرحله محاسبه می‌شود. اما در سیستم‌های قدرت، <strong>بارها و نیروگاه‌ها با توان ثابت (<span class="math-inline" data-k="P, Q"></span>) مدل‌سازی می‌شوند، نه جریان ثابت!</strong>
+            </p>
+            <p>
+              این تفاوت فیزیکی دو عامل اساسی <strong>غیرخطی بودن (Nonlinearity)</strong> را در معادلات (۱-۱) تا (۱-۳) ایجاد می‌کند:
+            </p>
+            <ol class="list-decimal pr-6 space-y-2 text-sm">
+              <li><strong>ظهور مزدوج ولتاژ در مخرج کسر:</strong> در معادله <span class="math-inline" data-k="(P_i - jQ_i)/V_i^* = \sum Y_{iq}V_q"></span>، متغیر مجهول <span class="math-inline" data-k="V_i^*"></span> در مخرج کسر ظاهر شده و عملاً معادله از درجه دوم برحسب مؤلفه‌های ولتاژ می‌شود.</li>
+              <li><strong>توابع مثلثاتی و حاصل‌ضرب دامنه‌ها:</strong> در مختصات قطبی، جملاتی نظیر <span class="math-inline" data-k="|V_i||V_q|\cos(\delta_i-\delta_q-\theta_{iq})"></span> و <span class="math-inline" data-k="\sin(\cdot)"></span> وجود دارند که حل تحلیلی بسته (Closed-Form Solution) برای دستگاهی با صدها یا هزاران شین را <strong>غیرممکن</strong> می‌سازند.</li>
+            </ol>
+            <div class="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800/70 text-xs sm:text-sm leading-7">
+              <strong>نتیجه‌گیری کلیدی:</strong> به دلیل غیرخطی بودن دستگاه معادلات <span class="math-inline" data-k="f(x)=0"></span>، ناگزیر از به‌کارگیری <strong>روش‌های عددی تکراری (Iterative Methods)</strong> هستیم. در این روش‌ها، با یک حدس اولیه (معمولاً شروع مسطح یا Flat Start: <span class="math-inline" data-k="V_i^{(0)} = 1\angle 0^\circ\text{ pu}"></span>) آغاز کرده و جواب را گام‌به‌گام اصلاح می‌کنیم تا خطای عدم تطبیق توان (Power Mismatch) کوچک‌تر از حد تحمل <span class="math-inline" data-k="\epsilon"></span> (معمولاً <span class="math-inline" data-k="10^{-4}"></span> تا <span class="math-inline" data-k="10^{-6}"></span>) گردد.
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 2: NONLINEAR CURVE & TANGENT ITERATION VISUALIZER -->
+          <div class="lg:col-span-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۲: حل معادله غیرخطی <span class="math-inline" data-k="P(\delta) = P_{max}\sin\delta = P^{(sp)}"></span></h4>
+              <div class="flex gap-1.5">
+                <button onclick="stepNonlinearDemo()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition">گام بعدی تکرار ➔</button>
+                <button onclick="resetNonlinearDemo()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:opacity-90 transition">بازنشانی</button>
+              </div>
+            </div>
+            <canvas id="canvas-nonlinear" class="lab-canvas border border-slate-200 dark:border-slate-700" style="height: 250px;"></canvas>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-slate-600 dark:text-slate-300">توان هدف <span class="math-inline" data-k="P^{(sp)}"></span>:</span>
+                <input id="slider-nl-p" type="range" min="0.2" max="0.95" step="0.05" value="0.75" class="w-28" />
+                <span id="val-nl-p" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">0.75 pu</span>
+              </div>
+              <div id="nl-status" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">تکرار k=0 | δ = 0.00°</div>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 leading-6">
+              مشاهده می‌کنید که چون رابطه <span class="math-inline" data-k="P(\delta)"></span> منحنی (غیرخطی) است، روش نیوتن در هر گام با تقریب خط مماس (مشتق ژاکوبین)، یک قدم به ریشه دقیق نزدیک‌تر می‌شود و ظرف ۳ تا ۴ تکرار به جواب همگرا می‌گردد.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 3: GAUSS-SEIDEL METHOD (GS)                                -->
+      <!-- ================================================================== -->
+      <section id="sec-gs" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-black text-sm">۳</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل سوم: حل معادلات پخش بار به روش گوس-سایدل (GS)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">الگوریتم تکراری مستقیم، ضریب شتاب (α) و مدیریت قیود شین PVB [۱، فصل ۱۶]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            روش <strong>گوس-سایدل (Gauss-Seidel)</strong> ساده‌ترین الگوریتم تکراری برای حل PFE است که از معادله اصلی (۱-۱) مستقیماً ولتاژ <span class="math-inline" data-k="V_i"></span> را برحسب ولتاژ سایر شین‌ها جدا می‌سازد. تفاوت کلیدی گوس-سایدل با روش ژاکوبی (JB) در آن است که به محض محاسبه مقدار جدید <span class="math-inline" data-k="V_i^{(k+1)}"></span>، از آن بلافاصله در محاسبه شین‌های بعدی (<span class="math-inline" data-k="i+1, \dots, n"></span>) در همان تکرار استفاده می‌شود [۱، ص ۲۰۹]:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="V_i^{(k+1)} = \frac{1}{Y_{ii}} \left[ \frac{P_i^{(sp)} - jQ_i^{(sp)}}{V_i^{*(k)}} - \sum_{q=1}^{i-1} Y_{iq} V_q^{(k+1)} - \sum_{q=i+1}^{n} Y_{iq} V_q^{(k)} \right] \quad (i = 2, \dots, n)"></div>
+            <span class="eq-num">(۳-۱)</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm leading-7">
+              <h4 class="font-extrabold text-slate-900 dark:text-white mb-2">الف) ضریب شتاب (Acceleration Factor - <span class="math-inline" data-k="\alpha"></span>)</h4>
+              <p>
+                همگرایی روش گوس-سایدل خطی و کند است و تعداد تکرارها با افزایش تعداد شین‌ها به شدت بالا می‌رود. جهت تسریع همگرایی، در انتهای هر تکرار ولتاژ محاسبه‌شده با ضریب شتاب <span class="math-inline" data-k="\alpha"></span> (معمولاً حدود <span class="math-inline" data-k="1.4"></span> تا <span class="math-inline" data-k="1.6"></span>) اصلاح می‌شود [۱، رابطه ۱۶-۵۰]:
+              </p>
+              <div class="math-block" data-kd="V_{i,acc}^{(k+1)} = V_{i,acc}^{(k)} + \alpha \left( V_i^{(k+1)} - V_{i,acc}^{(k)} \right)"></div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">توجه: انتخاب بیش از حد بزرگ برای <span class="math-inline" data-k="\alpha"></span> موجب نوسان شدید و واگرایی الگوریتم خواهد شد.</p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm leading-7">
+              <h4 class="font-extrabold text-slate-900 dark:text-white mb-2">ب) نحوه برخورد با شین‌های PVB و قیود توان راکتیو</h4>
+              <p>
+                برای شین <span class="math-inline" data-k="p"></span> از نوع PVB که <span class="math-inline" data-k="P_p^{(sp)}"></span> و <span class="math-inline" data-k="V_p^{(sp)}"></span> معلوم اما <span class="math-inline" data-k="Q_p"></span> مجهول است، ابتدا <span class="math-inline" data-k="Q_p^{(k+1)}"></span> محاسبه می‌شود [۱، رابطه ۱۶-۵۳]:
+              </p>
+              <div class="math-block" data-kd="Q_p^{(k+1)} = -\text{Imag}\!\left[ V_p^{*(k)} \left( \sum_{q=1}^{p-1} Y_{pq}V_q^{(k+1)} + \sum_{q=p}^{n} Y_{pq}V_q^{(k)} \right) \right]"></div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">
+                اگر <span class="math-inline" data-k="Q_p^{min} \le Q_p^{(k+1)} \le Q_p^{max}"></span> برقرار باشد، فقط زاویه <span class="math-inline" data-k="\delta_p^{(k+1)}"></span> به‌روز شده و دامنه برابر <span class="math-inline" data-k="V_p^{(sp)}"></span> تثبیت می‌گردد؛ در غیر این صورت، به علت عملکرد محدودکننده AVR، مقدار <span class="math-inline" data-k="Q_p"></span> در حد نقض‌شده تثبیت شده و شین به طور موقت به <strong>PQB</strong> تبدیل می‌شود [۱، ص ۲۱۹].
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 3: LIVE REAL GAUSS-SEIDEL SOLVER WITH ACCELERATION FACTOR -->
+        <div class="mt-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۳: شبیه‌ساز واقعی الگوریتم گوس-سایدل و اثر ضریب شتاب (<span class="math-inline" data-k="\alpha"></span>)</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">شبکه ۳ شینه واقعی (شین ۱ مرجع، شین‌های ۲ و ۳ از نوع PQB) — ضریب <span class="math-inline" data-k="\alpha"></span> را تغییر دهید و منحنی همگرایی (شکل ۱۶-۱۲ کتاب عابدی) را زنده مشاهده کنید.</p>
+            </div>
+            <div class="flex items-center gap-3 bg-white dark:bg-slate-900 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700">
+              <span class="text-xs font-bold text-teal-700 dark:text-teal-300">ضریب شتاب <span class="math-inline" data-k="\alpha"></span>:</span>
+              <input id="slider-gs-alpha" type="range" min="0.80" max="2.10" step="0.05" value="1.00" class="w-32 sm:w-44" />
+              <span id="val-gs-alpha" class="font-mono text-xs font-black px-2 py-0.5 rounded bg-teal-100 dark:bg-teal-900/50 text-teal-800 dark:text-teal-200">1.00</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-7">
+              <canvas id="canvas-gs" class="lab-canvas border border-slate-200 dark:border-slate-700" style="height: 235px;"></canvas>
+            </div>
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div id="gs-summary-card" class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2">
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">وضعیت همگرایی (<span class="math-inline" data-k="\epsilon = 10^{-5}"></span>):</span>
+                  <span id="gs-status-badge" class="font-bold text-emerald-600 dark:text-emerald-400">همگرا شد</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">تعداد تکرار مورد نیاز:</span>
+                  <span id="gs-iter-count" class="font-mono font-black text-base text-slate-900 dark:text-white">14</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">ولتاژ نهایی شین ۲ (<span class="math-inline" data-k="V_2"></span>):</span>
+                  <span id="gs-v2-out" class="font-mono font-bold text-blue-600 dark:text-sky-400">0.941 ∠ -4.1°</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-slate-500 dark:text-slate-400">ولتاژ نهایی شین ۳ (<span class="math-inline" data-k="V_3"></span>):</span>
+                  <span id="gs-v3-out" class="font-mono font-bold text-blue-600 dark:text-sky-400">0.938 ∠ -4.3°</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="setGsAlpha(1.0)" class="px-2.5 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-700 font-bold text-[11px]">بدون شتاب (α=1.0)</button>
+                <button onclick="setGsAlpha(1.35)" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200 font-bold text-[11px]">بهینه (α=1.35)</button>
+                <button onclick="setGsAlpha(2.05)" class="px-2.5 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-800 dark:text-rose-200 font-bold text-[11px]">واگرایی (α=2.05)</button>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-6">
+                <strong>جمع‌بندی GS:</strong> برنامه‌نویسی ساده و حافظه کم، اما همگرایی کند و وابستگی شدید تعداد تکرار به ابعاد شبکه. این نقیصه انگیزه اصلی حرکت به سمت روش نیوتن-رافسون است.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 4: NEWTON-RAPHSON (CARTESIAN NR#1 & POLAR NR#2, NR#3)      -->
+      <!-- ================================================================== -->
+      <section id="sec-nr" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-blue-700 text-white flex items-center justify-center font-black text-sm">۴</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل چهارم: روش نیوتن-رافسون در مختصات دکارتی و قطبی</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">بسط تیلور، تشکیل ماتریس ژاکوبین و مقایسه NR#1، NR#2 و NR#3 [۱، فصل ۱۷]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            روش <strong>نیوتن-رافسون (Newton-Raphson)</strong> بر پایه خطی‌سازی معادلات غیرخطی پخش بار حول نقطه کار فعلی (بسط سری تیلور مرتبه اول و صرف‌نظر از جملات مرتبه دوم و بالاتر) استوار است. به دلیل <strong>همگرایی درجه دوم (Quadratic Convergence)</strong>، این روش مستقل از ابعاد شبکه معمولاً در <strong>۳ تا ۵ تکرار</strong> به دقت بسیار بالا همگرا می‌شود [۱، ص ۲۴۲].
+          </p>
+          <p>
+            بر اساس نوع دستگاه مختصات انتخاب‌شده برای نمایش ولتاژ شین‌ها، روش نیوتن-رافسون در مرجع [۱] به دو شاخه اصلی <strong>مختصات دکارتی (<span class="math-inline" data-k="NR\#1"></span>)</strong> و <strong>مختصات قطبی (<span class="math-inline" data-k="NR\#2, NR\#3"></span>)</strong> تقسیم می‌شود.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 4: NR COORDINATE & FORMULATION COMPARATOR -->
+        <div class="mt-5 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۴: مقایسه ساختاری و ریاضی روش‌های نیوتن-رافسون کامل</h4>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button id="nr-tab-1" onclick="selectNrTab(1)" class="px-3 py-1.5 rounded-lg font-bold transition bg-blue-600 text-white shadow-sm">
+                مختصات دکارتی (NR#1)
+              </button>
+              <button id="nr-tab-2" onclick="selectNrTab(2)" class="px-3 py-1.5 rounded-lg font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                قطبی سنتی (NR#2)
+              </button>
+              <button id="nr-tab-3" onclick="selectNrTab(3)" class="px-3 py-1.5 rounded-lg font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                قطبی پیراسته (NR#3) ★
+              </button>
+            </div>
+          </div>
+
+          <div id="nr-tab-content" class="space-y-4"></div>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm leading-7 text-slate-700 dark:text-slate-300">
+          <strong>چرا مختصات قطبی بر دکارتی و روش <span class="math-inline" data-k="NR\#3"></span> بر <span class="math-inline" data-k="NR\#2"></span> برتری دارد؟</strong>
+          <ol class="list-decimal pr-5 mt-1.5 space-y-1">
+            <li>در مختصات دکارتی (<span class="math-inline" data-k="NR\#1"></span>)، مؤلفه‌های حقیقی و موهومی ولتاژ (<span class="math-inline" data-k="E_i, F_i"></span>) هر دو هم‌زمان روی توان اکتیو و راکتیو اثر می‌گذارند؛ بنابراین <strong>جداسازی (دکوپله کردن) معادلات امکان‌پذیر نیست</strong> [۱، ص ۲۶۱]. افزون بر آن، لحاظ کردن قید دامنه ثابت ولتاژ در شین‌های PVB نیازمند معادله اضافی <span class="math-inline" data-k="E_i^2 + F_i^2 = (V_i^{(sp)})^2"></span> است.</li>
+            <li>در <span class="math-inline" data-k="NR\#3"></span>، با ضرب ستون‌های متناظر با ولتاژ در <span class="math-inline" data-k="V_q"></span> و تعریف مجهول نرمالیزه <span class="math-inline" data-k="\frac{\Delta V_q}{V_q}"></span>، عبارت مشترک <span class="math-inline" data-k="V_i V_q |Y_{iq}|"></span> در هر چهار زیرماتریس <span class="math-inline" data-k="[H], [M], [N], [L]"></span> ظاهر می‌شود و تقارن ساختاری ایجاد می‌گردد که بازده محاسباتی برنامه را به‌طور محسوسی افزایش می‌دهد [۱، مثال ۱۷-۲، ص ۲۵۲].</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 5: DECOUPLED NEWTON-RAPHSON (DNR / NR#4)                   -->
+      <!-- ================================================================== -->
+      <section id="sec-dnr" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-amber-600 text-white flex items-center justify-center font-black text-sm">۵</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل پنجم: روش نیوتن-رافسون مجزا (DNR / <span class="math-inline" data-k="NR\#4"></span>)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">اثبات تحلیلی صفر شدن زیرماتریس‌های غیرقطری ماتریس ژاکوبین [۱، ص ۲۵۹-۲۶۱]؛ [۲، ص ۳۰۹]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            با وجود سرعت همگرایی عالی روش نیوتن-رافسون کامل، معکوس‌سازی یک ماتریس ژاکوبین بزرگ با ابعاد <span class="math-inline" data-k="2(n-1) \times 2(n-1)"></span> در هر تکرار هزینه محاسباتی بالایی دارد. در شبکه‌های انتقال فشار قوی، دو ویژگی فیزیکی بنیادی همواره برقرار است [۱، ص ۲۵۹]؛ [۲، ص ۳۰۹]:
+          </p>
+          <ol class="list-decimal pr-6 space-y-1.5 text-sm">
+            <li><strong>نسبت بالای راکتانس به مقاومت خطوط انتقال (<span class="math-inline" data-k="X/R \gg 1"></span>):</strong> در نتیجه کندوکتانس در برابر سوسپتانس بسیار ناچیز است (<span class="math-inline" data-k="G_{iq} \ll B_{iq} \implies G_{iq} \approx 0"></span>).</li>
+            <li><strong>کوچک بودن اختلاف زاویه فاز بین شین‌های مجاور (<span class="math-inline" data-k="\delta_i - \delta_q \approx 0"></span>):</strong> بنابراین <span class="math-inline" data-k="\cos(\delta_i - \delta_q) \approx 1"></span> و <span class="math-inline" data-k="\sin(\delta_i - \delta_q) \approx 0"></span> است.</li>
+          </ol>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-2">۵-۱. اثبات ریاضی صفر شدن زیرماتریس‌های غیرقطری</h3>
+          <p>
+            با شروع از فرمول‌های دقیق درایه‌های خارج از قطر (<span class="math-inline" data-k="i \neq q"></span>) زیرماتریس‌های غیرقطری در جدول ۱۷-۳ [۱، ص ۲۵۱] و بسط مثلثاتی کسینوس تفاضل دو زاویه با جایگذاری <span class="math-inline" data-k="G_{iq} = |Y_{iq}|\cos\theta_{iq}"></span> و <span class="math-inline" data-k="B_{iq} = |Y_{iq}|\sin\theta_{iq}"></span> داریم:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="M_{iq} = V_q \frac{\partial P_i}{\partial V_q} = V_i V_q |Y_{iq}| \cos(\delta_i - \delta_q - \theta_{iq}) = V_i V_q \Big[ \underbrace{G_{iq}\cos(\delta_i-\delta_q)}_{\approx 0\text{ (}X\gg R\text{)}} + \underbrace{B_{iq}\sin(\delta_i-\delta_q)}_{\approx 0\text{ (}\Delta\delta\approx 0\text{)}} \Big] \approx 0"></div>
+            <span class="eq-num">(۵-۱)</span>
+          </div>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="N_{iq} = \frac{\partial Q_i}{\partial \delta_q} = -V_i V_q |Y_{iq}| \cos(\delta_i - \delta_q - \theta_{iq}) = -V_i V_q \Big[ G_{iq}\cos(\delta_i-\delta_q) + B_{iq}\sin(\delta_i-\delta_q) \Big] \approx 0"></div>
+            <span class="eq-num">(۵-۲)</span>
+          </div>
+
+          <p>
+            برای درایه‌های روی قطر اصلی (<span class="math-inline" data-k="i = q"></span>) نیز به سادگی می‌توان نشان داد <span class="math-inline" data-k="M_{ii} = P_i + V_i^2 G_{ii}"></span> و <span class="math-inline" data-k="N_{ii} = P_i - V_i^2 G_{ii}"></span> که به دلیل کوچک بودن <span class="math-inline" data-k="P_i"></span> و <span class="math-inline" data-k="G_{ii}"></span> در مقایسه با جمله غالب <span class="math-inline" data-k="V_i^2 B_{ii}"></span> در زیرماتریس‌های قطری، کاملاً ناچیز هستند. بدین ترتیب دو زیرماتریس غیرقطری صفر در نظر گرفته شده (<span class="math-inline" data-k="[M]\approx 0, [N]\approx 0"></span> در [۱] و <span class="math-inline" data-k="J_2=0, J_3=0"></span> در [۲]) و معادلات اکتیو و راکتیو از هم مجزا (Decoupled) می‌گردند:
+          </p>
+
+          <div class="eq-row bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/50">
+            <div class="eq-content" id="dnr-final-eq"></div>
+            <span class="eq-num">(۵-۳)</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 5: LIVE TRANSMISSION LINE & JACOBIAN COUPLING -->
+        <div class="mt-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۵: بررسی عددی و فیزیکی صفر شدن زیرماتریس‌های غیرقطری</h4>
+            <div class="flex flex-wrap gap-1.5 text-[11px]">
+              <button onclick="setDnrPreset('dist')" class="px-2.5 py-1.5 rounded-lg font-bold bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800">شبکه توزیع (X/R=0.6)</button>
+              <button onclick="setDnrPreset('trans')" class="px-2.5 py-1.5 rounded-lg font-bold bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">خط انتقال واقعی (X/R=15)</button>
+              <button onclick="setDnrPreset('heavy')" class="px-2.5 py-1.5 rounded-lg font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">بارگذاری سنگین (Δδ=38°)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-7 space-y-4">
+              <canvas id="canvas-dnr" class="lab-canvas border border-slate-200 dark:border-slate-700" style="height: 255px;"></canvas>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+                <div>
+                  <div class="flex justify-between mb-1.5">
+                    <span class="font-bold">نسبت <span class="math-inline" data-k="X/R"></span></span>
+                    <span id="dnr-val-xr" class="font-mono font-bold text-blue-600 dark:text-sky-400">12.0</span>
+                  </div>
+                  <input id="dnr-sl-xr" type="range" min="0.2" max="25" step="0.2" value="12" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1.5">
+                    <span class="font-bold">زاویه <span class="math-inline" data-k="\Delta\delta"></span></span>
+                    <span id="dnr-val-d" class="font-mono font-bold text-amber-600 dark:text-amber-400">6°</span>
+                  </div>
+                  <input id="dnr-sl-d" type="range" min="-45" max="45" step="1" value="6" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-1.5">
+                    <span class="font-bold">ولتاژ <span class="math-inline" data-k="|V_2|"></span></span>
+                    <span id="dnr-val-v" class="font-mono font-bold text-cyan-600 dark:text-cyan-400">0.98 pu</span>
+                  </div>
+                  <input id="dnr-sl-v" type="range" min="0.80" max="1.15" step="0.01" value="0.98" class="w-full" />
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-slate-900 dark:text-white">مقادیر لحظه‌ای ماتریس ژاکوبین</span>
+                <span id="dnr-status" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full"></span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5" dir="ltr">
+                <div id="dnr-cell-h" class="p-3 rounded-xl border text-center transition-all">
+                  <div id="dnr-lbl-h" class="text-[11px] font-bold">H = ∂P/∂δ</div>
+                  <div id="dnr-num-h" class="text-lg font-black font-mono mt-0.5">0</div>
+                </div>
+                <div id="dnr-cell-m" class="p-3 rounded-xl border text-center transition-all">
+                  <div id="dnr-lbl-m" class="text-[11px] font-bold">M = V·∂P/∂V</div>
+                  <div id="dnr-num-m" class="text-lg font-black font-mono mt-0.5">0</div>
+                </div>
+                <div id="dnr-cell-n" class="p-3 rounded-xl border text-center transition-all">
+                  <div id="dnr-lbl-n" class="text-[11px] font-bold">N = ∂Q/∂δ</div>
+                  <div id="dnr-num-n" class="text-lg font-black font-mono mt-0.5">0</div>
+                </div>
+                <div id="dnr-cell-l" class="p-3 rounded-xl border text-center transition-all">
+                  <div id="dnr-lbl-l" class="text-[11px] font-bold">L = V·∂Q/∂V</div>
+                  <div id="dnr-num-l" class="text-lg font-black font-mono mt-0.5">0</div>
+                </div>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                  <span class="text-slate-500 dark:text-slate-400">نسبت مؤلفه‌های غیرقطری به قطری:</span>
+                  <span id="dnr-ratio-pct" class="font-mono font-bold">10%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                  <div id="dnr-ratio-bar" class="h-full transition-all duration-300" style="width: 10%;"></div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-center font-mono text-[11px] pt-1">
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="text-slate-500 dark:text-slate-400">|G cos Δδ|</div>
+                  <div id="dnr-gcos" class="font-bold text-blue-600 dark:text-sky-400">0.00</div>
+                </div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <div class="text-slate-500 dark:text-slate-400">|B sin Δδ|</div>
+                  <div id="dnr-bsin" class="font-bold text-amber-600 dark:text-amber-400">0.00</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 6: FAST DECOUPLED NEWTON-RAPHSON (FDNR / NR#5)             -->
+      <!-- ================================================================== -->
+      <section id="sec-fdnr" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black text-sm">۶</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل ششم: اثبات روش مجزای سریع (FDNR / <span class="math-inline" data-k="NR\#5"></span>) از روش DNR</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">تثبیت ماتریس ژاکوبین (الگوریتم Stott و Alsac) و مقایسه سرعت همگرایی [۱، ص ۲۶۲-۲۷۵]؛ [۲، ص ۳۰۹-۳۱۲]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            در روش DNR، همچنان در هر تکرار نیاز به به‌روزرسانی و معکوس‌سازی زیرماتریس‌های <span class="math-inline" data-k="[H^k]"></span> و <span class="math-inline" data-k="[L^k]"></span> وجود دارد. در روش <strong>نیوتن-رافسون مجزای سریع (FDNR)</strong>، با اعمال سه تقریب فیزیکی متوالی روی عناصر قطری و غیرقطری DNR، وابستگی ماتریس‌ها به متغیرهای تکرار (<span class="math-inline" data-k="\delta^k, Q^k, V^k"></span>) کاملاً حذف شده و به ماتریس‌های <strong>ثابت، حقیقی و متقارن</strong> دست می‌یابیم که تنها <strong>یک‌بار</strong> در شروع الگوریتم معکوس (یا تجزیه LU) می‌شوند [۱، ص ۲۶۲]؛ [۲، ص ۳۱۱].
+          </p>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-1">۶-۱. گام‌های اثبات تحلیلی</h3>
+          <p>
+            ابتدا با افزودن و کاستن جمله <span class="math-inline" data-k="q=i"></span> در مجموع عناصر قطری و بسط مثلثاتی عناصر غیرقطری، درایه‌های زیرماتریس‌های <span class="math-inline" data-k="[H^k]"></span> و <span class="math-inline" data-k="[L^k]"></span> را به شکل زیر بازنویسی می‌کنیم [۱، روابط ۱۷-۹۰ تا ۱۷-۹۳]:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="H_{ii}^k = -Q_i^k - (V_i^k)^2 B_{ii} \quad , \quad L_{ii}^k = +Q_i^k - (V_i^k)^2 B_{ii}"></div>
+            <span class="eq-num">(۶-۱)</span>
+          </div>
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="H_{iq}^k = L_{iq}^k = V_i^k V_q^k \Big[ G_{iq}\sin(\delta_i^k-\delta_q^k) - B_{iq}\cos(\delta_i^k-\delta_q^k) \Big] \quad (i \neq q)"></div>
+            <span class="eq-num">(۶-۲)</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE LAB 6A: 3-STEP APPROXIMATION MORPHER -->
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-900 dark:text-white mb-1">آزمایشگاه تعاملی ۶-الف: اعمال گام‌به‌گام فرضیات FDNR</div>
+
+            <button id="fdnr-btn-1" onclick="toggleFdnr(1)" class="w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3">
+              <span id="fdnr-ico-1" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0">۱</span>
+              <div class="text-xs leading-6">
+                <div class="font-extrabold">فرض ۱: اختلاف زاویه کوچک (<span class="math-inline" data-k="\delta_i^k-\delta_q^k \approx 0"></span>)</div>
+                <div class="opacity-80">حذف جمله <span class="math-inline" data-k="G_{iq}\sin(\Delta\delta)"></span> و تقریب <span class="math-inline" data-k="\cos(\Delta\delta) \approx 1"></span></div>
+              </div>
+            </button>
+
+            <button id="fdnr-btn-2" onclick="toggleFdnr(2)" class="w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3">
+              <span id="fdnr-ico-2" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0">۲</span>
+              <div class="text-xs leading-6">
+                <div class="font-extrabold">فرض ۲: سوسپتانس خودی غالب (<span class="math-inline" data-k="Q_i^k \ll (V_i^k)^2 B_{ii}"></span>)</div>
+                <div class="opacity-80">حذف <span class="math-inline" data-k="Q_i^k"></span> از قطر اصلی و حصول تساوی <span class="math-inline" data-k="[L^k] = [H^k]"></span></div>
+              </div>
+            </button>
+
+            <button id="fdnr-btn-3" onclick="toggleFdnr(3)" class="w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3">
+              <span id="fdnr-ico-3" class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0">۳</span>
+              <div class="text-xs leading-6">
+                <div class="font-extrabold">فرض ۳: تقسیم بر <span class="math-inline" data-k="V_i^k"></span> و تقریب <span class="math-inline" data-k="V_q^k \approx 1\text{ pu}"></span></div>
+                <div class="opacity-80">حذف کامل وابستگی به ولتاژ و دستیابی به ماتریس ثابت</div>
+              </div>
+            </button>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="setAllFdnrSteps(true)" class="flex-1 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition">اعمال کامل (نتیجه FDNR)</button>
+              <button onclick="setAllFdnrSteps(false)" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 transition">بازگشت به DNR</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7">
+            <div id="fdnr-box" class="h-full p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between transition-all">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                  <span id="fdnr-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+                  <span id="fdnr-tag" class="text-xs font-mono font-bold text-slate-400">Step 0 / 3</span>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <div id="fdnr-lbl-1" class="text-[11px] font-bold text-amber-600 dark:text-amber-400 mb-1"></div>
+                  <div id="fdnr-math-1" class="math-block text-xs sm:text-sm"></div>
+                </div>
+                <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                  <div id="fdnr-lbl-2" class="text-[11px] font-bold text-cyan-600 dark:text-cyan-400 mb-1"></div>
+                  <div id="fdnr-math-2" class="math-block text-xs sm:text-sm"></div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800/60">
+                  <div class="text-[11px] font-bold text-sky-700 dark:text-sky-300 mb-1">فرم ماتریسی حاکم در این مرحله:</div>
+                  <div id="fdnr-math-3" class="math-block text-xs sm:text-sm"></div>
+                </div>
+              </div>
+              <p id="fdnr-explain" class="text-xs text-slate-600 dark:text-slate-300 leading-7 pt-3 mt-3 border-t border-slate-200 dark:border-slate-700"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Note on PVB in FDNR -->
+        <div class="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm leading-7 text-slate-700 dark:text-slate-300">
+          <strong>تعمیم FDNR به شبکه‌های حاوی شین PVB:</strong> در شبکه‌های دارای <span class="math-inline" data-k="m"></span> شین کنترل ولتاژ (PVB)، معادله توان اکتیو همچنان برای کلیه شین‌های غیرمرجع (مرتبه <span class="math-inline" data-k="n-1"></span>) با ماتریس <span class="math-inline" data-k="[B]"></span> (یا <span class="math-inline" data-k="B'"></span>) حل می‌شود؛ اما در معادله توان راکتیو، سطر و ستون‌های متناظر با شین‌های PVB حذف شده و ماتریس کاهش‌یافته <span class="math-inline" data-k="[B_{new}]"></span> (یا <span class="math-inline" data-k="B''"></span> در [۲]) با مرتبه <span class="math-inline" data-k="n-1-m"></span> صرفاً برای شین‌های PQB به کار می‌رود [۱، ص ۲۷۵]؛ [۲، ص ۳۱۱].
+        </div>
+
+        <!-- INTERACTIVE LAB 6B: 4-METHOD COMPUTATIONAL BENCHMARK -->
+        <div class="mt-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۶-ب: شبیه‌سازی مقایسه زمان اجرا و تعداد تکرار چهار الگوریتم</h4>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">مقایسه هزینه محاسباتی کل در شبکه‌های مختلف (تأثیر حذف معکوس‌گیری در هر تکرار)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="bench-size" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 outline-none">
+                <option value="5">شبکه ۵ شینه (مثال کتاب عابدی)</option>
+                <option value="30" selected>شبکه IEEE 30 شینه (مثال کتاب سعادت)</option>
+                <option value="500">شبکه انتقال ۵۰۰ شینه</option>
+              </select>
+              <button id="btn-bench" onclick="runBenchmark()" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                ▶ اجرای مقایسه
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-bold text-teal-700 dark:text-teal-300">۱. گوس-سایدل (GS) — تعداد تکرار زیاد و وابسته به ابعاد شبکه</span>
+                <span id="bm-stat-gs" class="font-mono text-slate-500 dark:text-slate-400">تکرار: 0 | زمان: 0 ms</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+                <div id="bm-bar-gs" class="h-full bg-teal-500 transition-all duration-100 text-[10px] font-bold text-white flex items-center justify-end px-2" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-bold text-rose-700 dark:text-rose-300">۲. نیوتن-رافسون کامل (NR#3) — تکرار کم، معکوس‌سازی بسیار سنگین در هر گام</span>
+                <span id="bm-stat-nr" class="font-mono text-slate-500 dark:text-slate-400">تکرار: 0 | زمان: 0 ms</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+                <div id="bm-bar-nr" class="h-full bg-rose-500 transition-all duration-100 text-[10px] font-bold text-white flex items-center justify-end px-2" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-bold text-amber-700 dark:text-amber-300">۳. نیوتن-رافسون مجزا (DNR / NR#4) — دو ماتریس کوچک‌تر در هر گام</span>
+                <span id="bm-stat-dnr" class="font-mono text-slate-500 dark:text-slate-400">تکرار: 0 | زمان: 0 ms</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+                <div id="bm-bar-dnr" class="h-full bg-amber-500 transition-all duration-100 text-[10px] font-bold text-slate-950 flex items-center justify-end px-2" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <span class="font-bold text-sky-700 dark:text-sky-300">۴. مجزای سریع (FDNR / NR#5) — یک‌بار معکوس‌گیری + تکرارهای بسیار سبک</span>
+                <span id="bm-stat-fdnr" class="font-mono text-sky-600 dark:text-sky-400 font-bold">تکرار: 0 | زمان: 0 ms</span>
+              </div>
+              <div class="w-full h-4 bg-slate-200 dark:bg-slate-900 rounded-full overflow-hidden">
+                <div id="bm-bar-fdnr" class="h-full bg-sky-500 transition-all duration-100 text-[10px] font-bold text-white flex items-center justify-end px-2" style="width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="bm-result" class="hidden mt-4 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-800 dark:text-emerald-200 font-semibold leading-6"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 7: DC POWER FLOW (DCPF / PFE_dc)                           -->
+      <!-- ================================================================== -->
+      <section id="sec-dcpf" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-black text-sm">۷</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل هفتم: پخش بار دی‌سی (DCPF / <span class="math-inline" data-k="PFE_{dc}"></span>)</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">فرضیات خطی‌سازی، اثبات رابطه فلو خط و معادله ماتریسی توان تزریقی [۱، فصل ۱۸]</p>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-sm sm:text-base leading-8 text-justify text-slate-700 dark:text-slate-300">
+          <p>
+            در بسیاری از مطالعات مهندسی قدرت (نظیر بازار برق، بهره‌برداری اقتصادی و بررسی سریع محدودیت حرارتی خطوط در پیشامدهای اضطراری) که صرفاً <strong>توان اکتیو عبوری از خطوط انتقال</strong> مدنظر است، می‌توان معادلات غیرخطی پخش بار AC را با شش فرض زیر به یک دستگاه معادلات کاملاً خطی (<span class="math-inline" data-k="PFE_{dc}"></span>) تبدیل نمود [۱، ص ۲۸۴-۲۸۵]:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۱.</strong> تمرکز صرف بر معادلات توان اکتیو (<span class="math-inline" data-k="P"></span>).</div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۲.</strong> پروفیل ولتاژ مسطح: <span class="math-inline" data-k="|V_i| = 1\text{ pu}"></span>.</div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۳.</strong> صرف‌نظر از مقاومت خطوط: <span class="math-inline" data-k="R_{ij} = 0"></span>.</div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۴.</strong> حذف ادمیتانس خازنی خطوط: <span class="math-inline" data-k="Y_{c,ij}/2 = 0"></span>.</div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۵.</strong> زاویه کوچک: <span class="math-inline" data-k="\sin(\delta_i-\delta_j) \approx \delta_i-\delta_j"></span>.</div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700"><strong>۶.</strong> مرجع زاویه در شین ۱ (SLB): <span class="math-inline" data-k="\delta_1 = 0"></span>.</div>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-2">۷-۱. اثبات رابطه توان اکتیو عبوری از خط (Line Flow)</h3>
+          <p>
+            با در نظر گرفتن مدل <span class="math-inline" data-k="\pi"></span> خط انتقال بین دو شین <span class="math-inline" data-k="i"></span> و <span class="math-inline" data-k="j"></span>، توان مختلط خروجی از شین <span class="math-inline" data-k="i"></span> برابر <span class="math-inline" data-k="S_{ij} = V_i I_{ij}^*"></span> است [۱، روابط ۱۸-۳ و ۱۸-۴]:
+          </p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="S_{ij} = V_i\angle\delta_i \left[ \frac{V_i\angle\delta_i - V_j\angle\delta_j}{R_{ij} + jX_{ij}} + V_i\angle\delta_i \frac{Y_{c,ij}}{2} \right]^* \xrightarrow{\;V=1,\; R=0,\; Y_c=0\;} e^{j\delta_i}\left(\frac{e^{-j\delta_i} - e^{-j\delta_j}}{-jX_{ij}}\right)"></div>
+            <span class="eq-num">(۷-۱)</span>
+          </div>
+
+          <p>با ساده‌سازی و استفاده از <span class="math-inline" data-k="1/(-j) = j"></span> و اتحاد اویلر <span class="math-inline" data-k="e^{j\Delta\delta} = \cos\Delta\delta + j\sin\Delta\delta"></span>:</p>
+
+          <div class="eq-row bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+            <div class="eq-content" data-kd="S_{ij} = j\frac{1 - e^{j(\delta_i-\delta_j)}}{X_{ij}} = \frac{\sin(\delta_i-\delta_j)}{X_{ij}} + j\frac{1 - \cos(\delta_i-\delta_j)}{X_{ij}} \implies P_{ij} = \text{Real}[S_{ij}] = \frac{\sin(\delta_i-\delta_j)}{X_{ij}}"></div>
+            <span class="eq-num">(۷-۲)</span>
+          </div>
+
+          <p>با اعمال فرض پنجم (<span class="math-inline" data-k="\sin(\delta_i-\delta_j) \approx \delta_i - \delta_j"></span> برحسب رادیان)، معادله خطی فلو خط به دست می‌آید [۱، رابطه ۱۸-۶]:</p>
+
+          <div class="eq-row bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60">
+            <div class="eq-content" data-kd="P_{ij} = \frac{1}{X_{ij}}(\delta_i - \delta_j) \quad (\text{pu}) \qquad , \qquad P_{ji} = -P_{ij}"></div>
+            <span class="eq-num">(۷-۳)</span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white pt-2">۷-۲. اثبات رابطه توان تزریقی (Power Injection) و فرم ماتریسی</h3>
+          <p>
+            بر اساس قانون بقای توان (KCL) در هر شین <span class="math-inline" data-k="i = 2, \dots, n"></span>، توان اکتیو خالص تزریقی (<span class="math-inline" data-k="P_i^{(sp)} = P_{gi} - P_{Di}"></span>) برابر مجموع فلوهای خطوط متصل به آن شین است [۱، روابط ۱۸-۷ تا ۱۸-۱۲]:
+          </p>
+
+          <div class="eq-row bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/60">
+            <div class="eq-content" data-kd="P_i^{(sp)} = \sum_{j} \frac{1}{X_{ij}}(\delta_i - \delta_j) \implies [P] = [B][\delta] \implies [\delta] = [B]^{-1}[P]"></div>
+            <span class="eq-num">(۷-۴)</span>
+          </div>
+
+          <p class="text-sm">
+            که در آن ماتریس سوسپتانس DC (<span class="math-inline" data-k="[B]"></span> با ابعاد <span class="math-inline" data-k="(n-1)\times(n-1)"></span>) دارای درایه‌های قطری <span class="math-inline" data-k="B_{ii} = \sum_j \frac{1}{X_{ij}}"></span> و درایه‌های غیرقطری <span class="math-inline" data-k="B_{ij} = -\frac{1}{X_{ij}}"></span> است. به دلیل بی‌تلفات بودن شبکه (<span class="math-inline" data-k="R=0"></span>)، توان شین مرجع از اصل بقای انرژی برابر <span class="math-inline" data-k="P_1 = -\sum_{i=2}^{n} P_i^{(sp)}"></span> محاسبه می‌گردد.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE LAB 7: 3-BUS LIVE DCPF SOLVER & SINE ERROR CHART -->
+        <div class="mt-6 p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h4 class="text-sm font-extrabold text-slate-900 dark:text-white">آزمایشگاه تعاملی ۷: حلگر مستقیم پخش بار DC روی شبکه ۳ شینه</h4>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300">حل مستقیم بدون تکرار (۱ مرحله)</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 space-y-4">
+              <canvas id="canvas-dcpf" class="lab-canvas border border-slate-200 dark:border-slate-700" style="height: 270px;"></canvas>
+              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="font-bold">توان تزریقی شین ۲ (<span class="math-inline" data-k="P_2^{(sp)}"></span>)</span>
+                      <span id="dc-v-p2" class="font-mono font-bold text-amber-600 dark:text-amber-400">-0.80 pu</span>
+                    </div>
+                    <input id="dc-sl-p2" type="range" min="-2.0" max="2.0" step="0.1" value="-0.8" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-1">
+                      <span class="font-bold">توان تزریقی شین ۳ (<span class="math-inline" data-k="P_3^{(sp)}"></span>)</span>
+                      <span id="dc-v-p3" class="font-mono font-bold text-amber-600 dark:text-amber-400">-1.20 pu</span>
+                    </div>
+                    <input id="dc-sl-p3" type="range" min="-2.0" max="2.0" step="0.1" value="-1.2" class="w-full" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <div>
+                    <div class="flex justify-between text-[11px] mb-1"><span><span class="math-inline" data-k="X_{12}"></span></span><span id="dc-v-x12" class="font-mono font-bold">0.20</span></div>
+                    <input id="dc-sl-x12" type="range" min="0.05" max="0.50" step="0.05" value="0.20" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] mb-1"><span><span class="math-inline" data-k="X_{13}"></span></span><span id="dc-v-x13" class="font-mono font-bold">0.25</span></div>
+                    <input id="dc-sl-x13" type="range" min="0.05" max="0.50" step="0.05" value="0.25" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[11px] mb-1"><span><span class="math-inline" data-k="X_{23}"></span></span><span id="dc-v-x23" class="font-mono font-bold">0.20</span></div>
+                    <input id="dc-sl-x23" type="range" min="0.05" max="0.50" step="0.05" value="0.20" class="w-full" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white mb-2">معادله ماتریسی زنده <span class="math-inline" data-k="[P]=[B][\delta]"></span></div>
+                <div id="dc-mat-out" class="math-block bg-slate-50 dark:bg-slate-800/70 rounded-lg text-xs"></div>
+                <div class="grid grid-cols-3 gap-2 mt-3 text-center text-[11px]">
+                  <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                    <div class="text-slate-500">فلو ۱-۲</div>
+                    <div id="dc-f12" class="font-mono font-bold text-violet-600 dark:text-violet-400">0.00</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                    <div class="text-slate-500">فلو ۱-۳</div>
+                    <div id="dc-f13" class="font-mono font-bold text-violet-600 dark:text-violet-400">0.00</div>
+                  </div>
+                  <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800">
+                    <div class="text-slate-500">فلو ۲-۳</div>
+                    <div id="dc-f23" class="font-mono font-bold text-violet-600 dark:text-violet-400">0.00</div>
+                  </div>
+                </div>
+                <div class="mt-2.5 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex justify-between text-xs">
+                  <span class="font-semibold text-emerald-800 dark:text-emerald-300">توان شین مرجع (<span class="math-inline" data-k="P_1"></span>):</span>
+                  <span id="dc-p1-out" class="font-mono font-black text-emerald-700 dark:text-emerald-300">+2.00 pu</span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-extrabold text-slate-900 dark:text-white">ارزیابی خطای تقریب <span class="math-inline" data-k="\sin(\Delta\delta) \approx \Delta\delta"></span></span>
+                  <span id="dc-err-pill" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded">0.5%</span>
+                </div>
+                <canvas id="canvas-dcpf-err" class="lab-canvas border border-slate-100 dark:border-slate-800" style="height: 155px;"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================== -->
+      <!-- CHAPTER 8: COMPARATIVE SUMMARY, QUIZ & REFERENCES                  -->
+      <!-- ================================================================== -->
+      <section id="sec-summary" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm">
+        <div class="flex items-center gap-3 mb-5 pb-3 border-b border-slate-100 dark:border-slate-800">
+          <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm">۸</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">فصل هشتم: جمع‌بندی مقایسه‌ای، خودآزمایی و مراجع</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">مقایسه مهندسی الگوریتم‌های پخش بار و ارزیابی درک مفاهیم</p>
+          </div>
+        </div>
+
+        <!-- Master Comparative Table -->
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700 mb-8">
+          <table class="w-full text-xs sm:text-sm text-right border-collapse">
+            <thead>
+              <tr class="bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white">
+                <th class="p-3 border-b border-slate-200 dark:border-slate-700 font-extrabold">روش پخش بار</th>
+                <th class="p-3 border-b border-slate-200 dark:border-slate-700 font-extrabold">نوع معادلات</th>
+                <th class="p-3 border-b border-slate-200 dark:border-slate-700 font-extrabold">مرتبه همگرایی / تکرار</th>
+                <th class="p-3 border-b border-slate-200 dark:border-slate-700 font-extrabold">هزینه هر تکرار</th>
+                <th class="p-3 border-b border-slate-200 dark:border-slate-700 font-extrabold">کاربرد و محدودیت اصلی</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-3 font-bold text-teal-700 dark:text-teal-300">گوس-سایدل (GS)</td>
+                <td class="p-3">غیرخطی (AC کامل)</td>
+                <td class="p-3">خطی (کند؛ وابسته به <span class="math-inline" data-k="n"></span>)</td>
+                <td class="p-3">بسیار کم (بدون ماتریس)</td>
+                <td class="p-3">شبکه‌های کوچک و تولید حدس اولیه</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-3 font-bold text-blue-700 dark:text-blue-300">نیوتن-رافسون کامل (<span class="math-inline" data-k="NR\#1..3"></span>)</td>
+                <td class="p-3">غیرخطی (AC کامل)</td>
+                <td class="p-3">درجه دوم (۳ تا ۵ تکرار)</td>
+                <td class="p-3">بسیار زیاد (معکوس‌سازی کامل)</td>
+                <td class="p-3">دقیق‌ترین روش، مناسب برای هر نسبت <span class="math-inline" data-k="X/R"></span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-3 font-bold text-amber-700 dark:text-amber-300">نیوتن-رافسون مجزا (DNR)</td>
+                <td class="p-3">غیرخطی مجزا (AC)</td>
+                <td class="p-3">فوق‌خطی (۵ تا ۸ تکرار)</td>
+                <td class="p-3">متوسط (۲ ماتریس کوچک‌تر)</td>
+                <td class="p-3">شبکه‌های انتقال با <span class="math-inline" data-k="X/R \gg 1"></span></td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-3 font-bold text-sky-700 dark:text-sky-300">مجزای سریع (FDNR)</td>
+                <td class="p-3">غیرخطی با ژاکوبین ثابت</td>
+                <td class="p-3">خطی سریع (۸ تا ۱۵ تکرار)</td>
+                <td class="p-3">بسیار کم (یک‌بار معکوس‌سازی)</td>
+                <td class="p-3">استاندارد نرم‌افزارهای تجاری و تحلیل حوادث؛ نامناسب در <span class="math-inline" data-k="X/R"></span> پایین</td>
+              </tr>
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <td class="p-3 font-bold text-violet-700 dark:text-violet-300">پخش بار دی‌سی (DCPF)</td>
+                <td class="p-3">کاملاً خطی (<span class="math-inline" data-k="[P]=[B][\delta]"></span>)</td>
+                <td class="p-3">مستقیم (۱ گام، بدون تکرار)</td>
+                <td class="p-3">ناچیز</td>
+                <td class="p-3">تخمین سریع توان اکتیو و بازار برق؛ فاقد <span class="math-inline" data-k="Q, |V|"></span> و تلفات</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Academic Self-Assessment Quiz -->
+        <div class="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 mb-8">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">آزمون خودارزیابی مفاهیم کلیدی</h3>
+            <span id="quiz-score-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300">امتیاز: 0 از 5</span>
+          </div>
+          <div id="quiz-root" class="space-y-4"></div>
+        </div>
+
+        <!-- Formal Academic References -->
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800">
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-3">مراجع</h3>
+          <ol class="space-y-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-7 list-none pr-0">
+            <li><strong>[۱]</strong> عابدی، مهرداد، <em>سیستم‌های قدرت الکتریکی</em>، فصول ۱۵ تا ۱۸ (ص ۱۵۹ تا ۲۹۱)، انتشارات دانشگاه صنعتی امیرکبیر (پلی‌تکنیک تهران).</li>
+            <li><strong>[۲]</strong> سعادت، هادی، <em>بررسی سیستم‌های قدرت</em>، ترجمه فارسی، فصل ۶ (تجزیه و تحلیل پخش بار، ص ۳۰۹ تا ۳۱۷).</li>
+            <li><strong>[۳]</strong> Stott, B., and Alsac, O., "Fast Decoupled Load Flow," <em>IEEE Transactions on Power Apparatus and Systems</em>, vol. PAS-93, no. 3, pp. 859–869, May 1974.</li>
+            <li><strong>[۴]</strong> Grainger, J. J., and Stevenson, W. D., <em>Power System Analysis</em>, McGraw-Hill Education.</li>
+          </ol>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- JAVASCRIPT: ALL SIMULATIONS, MATH RENDERING & INTERACTIVE LABS         -->
+  <!-- ====================================================================== -->
+  <script>
+    // =========================================================================
+    // GLOBAL APPLICATION STATE
+    // =========================================================================
+    let notation = 'abedi'; // 'abedi' | 'saadat'
+    let animTick = 0;
+
+    // Lab 1 State (Y_bus)
+    const ybusLines = { '12': true, '13': true, '23': false };
+
+    // Lab 2 State (Nonlinear Newton Demo)
+    const nlState = {
+      pTarget: 0.75,
+      history: [0.05] // delta in radians
+    };
+
+    // Lab 3 State (Gauss-Seidel)
+    let gsAlpha = 1.0;
+
+    // Lab 4 State (NR Tabs)
+    let activeNrTab = 1;
+
+    // Lab 5 State (DNR)
+    const dnrState = { xr: 12.0, deltaDeg: 6, v2: 0.98, zMag: 0.1 };
+
+    // Lab 6 State (FDNR & Benchmark)
+    const fdnrState = { s1: false, s2: false, s3: false, benchRunning: false };
+
+    // Lab 7 State (DCPF)
+    const dcState = {
+      p2: -0.8, p3: -1.2,
+      x12: 0.20, x13: 0.25, x23: 0.20,
+      d2Rad: 0, d3Rad: 0, d2Deg: 0, d3Deg: 0,
+      p12: 0, p13: 0, p23: 0
+    };
+
+    // Helper: Check dark mode for Canvas theming
+    function isDark() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    // Helper: Safe KaTeX rendering
+    function kRender(el, tex, displayMode = false) {
+      if (!el) return;
+      try {
+        if (window.katex) {
+          window.katex.render(tex, el, { displayMode, throwOnError: false, strict: false });
+        } else {
+          el.textContent = tex;
+        }
+      } catch (e) {
+        el.textContent = tex;
+      }
+    }
+
+    function renderStaticMath() {
+      document.querySelectorAll('[data-k]').forEach(el => kRender(el, el.getAttribute('data-k'), false));
+      document.querySelectorAll('[data-kd]').forEach(el => kRender(el, el.getAttribute('data-kd'), true));
+    }
+
+    // =========================================================================
+    // HEADER CONTROLS: THEME, NOTATION & MOBILE TOC
+    // =========================================================================
+    function toggleTheme() {
+      const root = document.documentElement;
+      const btn = document.getElementById('btn-theme');
+      if (root.classList.contains('dark')) {
+        root.classList.remove('dark');
+        btn.textContent = '🌙 حالت شب';
+      } else {
+        root.classList.add('dark');
+        btn.textContent = '☀️ حالت روز';
+      }
+      redrawAllStaticCanvases();
+    }
+
+    function setNotation(mode) {
+      notation = mode;
+      const bA = document.getElementById('not-btn-abedi');
+      const bS = document.getElementById('not-btn-saadat');
+      if (mode === 'abedi') {
+        bA.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-blue-600 text-white shadow-sm';
+        bS.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      } else {
+        bS.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-blue-600 text-white shadow-sm';
+        bA.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+      }
+      updateDnrMath();
+      updateFdnrDisplay();
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar-toc');
+      const bd = document.getElementById('mobile-backdrop');
+      const isClosed = sb.classList.contains('translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+    function closeMobileSidebar() {
+      const sb = document.getElementById('sidebar-toc');
+      const bd = document.getElementById('mobile-backdrop');
+      sb.classList.add('translate-x-full');
+      bd.classList.add('hidden');
+    }
+
+    // Scroll Spy & Reading Progress
+    function handleScroll() {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.round((scrollTop / docHeight) * 100)) : 0;
+      document.getElementById('read-progress-bar').style.width = `${pct}%`;
+      document.getElementById('read-progress-text').textContent = `${pct}%`;
+
+      const sections = ['sec-intro', 'sec-iterative', 'sec-gs', 'sec-nr', 'sec-dnr', 'sec-fdnr', 'sec-dcpf', 'sec-summary'];
+      let current = sections[0];
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          current = id;
+        }
+      }
+      document.querySelectorAll('.toc-link').forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === `#${current}`);
+      });
+    }
+
+    // =========================================================================
+    // LAB 1: BUS CLASSIFICATION & LIVE Y_BUS BUILDER
+    // =========================================================================
+    const BUS_INFO = {
+      slb: {
+        title: 'شین مرجع / اسلک (Slack / Swing Bus - SLB)',
+        known: '|V_1| = 1\\text{ pu} \\; , \\; \\delta_1 = 0^\\circ',
+        unknown: 'P_1 \\; , \\; Q_1',
+        share: 'دقیقاً ۱ شین در کل شبکه (معمولاً شماره ۱)',
+        desc: 'چون تلفات کل شبکه پیش از حل پخش بار نامعلوم است، این شین وظیفه جبران تلفات و توازن توان کل شبکه را بر عهده داشته و فازور ولتاژ آن به عنوان مرجع زاویه تمامی شین‌ها انتخاب می‌شود. معمولاً بزرگ‌ترین نیروگاه آبی یا گازی با پاسخ سریع به این شین متصل است [۱، ص ۲۰۱].'
+      },
+      pvb: {
+        title: 'شین کنترل ولتاژ / تولید (PV Bus - PVB)',
+        known: 'P_i^{(sp)} \\; , \\; |V_i|^{(sp)}',
+        unknown: 'Q_i \\; , \\; \\delta_i',
+        share: 'حدود ۱۰٪ شین‌های شبکه انتقال',
+        desc: 'به نیروگاه‌های مجهز به گاورنر (کنترل توان اکتیو) و تنظیم‌کننده خودکار ولتاژ AVR (تثبیت دامنه ولتاژ از طریق تزریق توان راکتیو) یا جبران‌سازهای متغیر متصل است. توان راکتیو تولیدی آن مقید به محدوده مجاز ژنراتور (Q_min ≤ Q_i ≤ Q_max) می‌باشد [۱، ص ۱۹۲-۱۹۹].'
+      },
+      pqb: {
+        title: 'شین مصرف / بار (PQ Bus - PQB)',
+        known: 'P_i^{(sp)} \\; , \\; Q_i^{(sp)}',
+        unknown: '|V_i| \\; , \\; \\delta_i',
+        share: 'حدود ۹۰٪ شین‌های شبکه انتقال',
+        desc: 'بیشترین تعداد شین‌های شبکه را شامل می‌شود و عمدتاً به بارهای مصرفی (یا پست‌های فوق‌توزیع) متصل است. اگر به شینی نه تولید و نه بار متصل باشد (P=Q=0)، همچنان PQB بوده و شین کلیدزنی (Switching Bus) نامیده می‌شود [۱، ص ۱۸۷].'
+      }
+    };
+
+    function selectBusType(type) {
+      ['slb', 'pvb', 'pqb'].forEach(t => {
+        const btn = document.getElementById(`bus-tab-${t}`);
+        if (t === type) {
+          btn.className = 'p-2.5 rounded-xl text-xs font-extrabold border transition bg-blue-600 text-white border-blue-600 shadow-sm';
+        } else {
+          btn.className = 'p-2.5 rounded-xl text-xs font-extrabold border transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500';
+        }
+      });
+      const info = BUS_INFO[type];
+      const box = document.getElementById('bus-detail-box');
+      box.innerHTML = `
+        <div class="font-extrabold text-slate-900 dark:text-white text-sm">${info.title}</div>
+        <div class="grid grid-cols-2 gap-2 my-2">
+          <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60">
+            <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 mb-1">متغیرهای معلوم (Specified):</div>
+            <div id="bus-k-eq" class="math-inline font-bold"></div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+            <div class="text-[10px] font-bold text-amber-700 dark:text-amber-300 mb-1">متغیرهای مجهول:</div>
+            <div id="bus-u-eq" class="math-inline font-bold"></div>
+          </div>
+        </div>
+        <div class="text-[11px] font-bold text-blue-600 dark:text-sky-400">سهم در شبکه: ${info.share}</div>
+        <p class="text-slate-600 dark:text-slate-300 text-justify">${info.desc}</p>
+      `;
+      kRender(document.getElementById('bus-k-eq'), info.known, false);
+      kRender(document.getElementById('bus-u-eq'), info.unknown, false);
+    }
+
+    function toggleYbusLine(key) {
+      ybusLines[key] = !ybusLines[key];
+      const labels = { '12': 'خط ۱-۲ (y = -j5)', '13': 'خط ۱-۳ (y = -j4)', '23': 'خط ۲-۳ (y = -j2)' };
+      const btn = document.getElementById(`btn-line-${key}`);
+      if (ybusLines[key]) {
+        btn.className = 'px-3 py-1.5 rounded-lg font-bold border transition bg-emerald-600 text-white border-emerald-600';
+        btn.textContent = `${labels[key]}: وصل`;
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-lg font-bold border transition bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-600';
+        btn.textContent = `${labels[key]}: قطع`;
+      }
+      updateYbusMatrix();
+    }
+
+    function updateYbusMatrix() {
+      const y12 = ybusLines['12'] ? -5 : 0;
+      const y13 = ybusLines['13'] ? -4 : 0;
+      const y23 = ybusLines['23'] ? -2 : 0;
+
+      const Y11 = y12 + y13;
+      const Y22 = y12 + y23;
+      const Y33 = y13 + y23;
+
+      const fmt = v => (v === 0 ? '0' : (v > 0 ? `j${v}` : `-j${Math.abs(v)}`));
+      const tex = `[Y_{bus}] = \\begin{bmatrix} ${fmt(Y11)} & ${fmt(-y12)} & ${fmt(-y13)} \\\\ ${fmt(-y12)} & ${fmt(Y22)} & ${fmt(-y23)} \\\\ ${fmt(-y13)} & ${fmt(-y23)} & ${fmt(Y33)} \\end{bmatrix}`;
+      kRender(document.getElementById('ybus-live-display'), tex, true);
+    }
+
+    // =========================================================================
+    // LAB 2: NONLINEAR NEWTON ITERATION VISUALIZER
+    // =========================================================================
+    function stepNonlinearDemo() {
+      if (nlState.history.length >= 7) return;
+      const d = nlState.history[nlState.history.length - 1];
+      const f = Math.sin(d) - nlState.pTarget;
+      const df = Math.cos(d);
+      if (Math.abs(df) < 0.05) return;
+      let nextD = d - f / df;
+      nextD = Math.max(0, Math.min(Math.PI / 2 - 0.01, nextD));
+      nlState.history.push(nextD);
+      drawNonlinearCanvas();
+    }
+
+    function resetNonlinearDemo() {
+      nlState.history = [0.05];
+      drawNonlinearCanvas();
+    }
+
+    function drawNonlinearCanvas() {
+      const canvas = document.getElementById('canvas-nonlinear');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const dark = isDark();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 44, padR = 20, padT = 20, padB = 34;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const maxX = Math.PI / 2; // 90 deg
+      const mapX = rad => padL + (rad / maxX) * pW;
+      const mapY = val => H - padB - (val / 1.15) * pH;
+
+      // Grid & Axes
+      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H - padB);
+      ctx.lineTo(W - padR, H - padB);
+      ctx.stroke();
+
+      ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+      ctx.font = '10px monospace';
+      ctx.textAlign = 'center';
+      [0, 30, 60, 90].forEach(deg => {
+        const x = mapX((deg * Math.PI) / 180);
+        ctx.fillText(`${deg}°`, x, H - 14);
+      });
+      ctx.textAlign = 'right';
+      [0, 0.5, 1.0].forEach(v => {
+        ctx.fillText(v.toFixed(1), padL - 6, mapY(v) + 3);
+      });
+
+      // Target horizontal line P = P_sp
+      const ty = mapY(nlState.pTarget);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, ty);
+      ctx.lineTo(W - padR, ty);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Exact solution vertical guide
+      const exactRad = Math.asin(nlState.pTarget);
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(mapX(exactRad), ty, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nonlinear curve P(delta) = sin(delta)
+      ctx.strokeStyle = dark ? '#38bdf8' : '#2563eb';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const r = (i / 100) * maxX;
+        const x = mapX(r), y = mapY(Math.sin(r));
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Draw Newton tangent iterations
+      for (let k = 0; k < nlState.history.length; k++) {
+        const d = nlState.history[k];
+        const x = mapX(d), y = mapY(Math.sin(d));
+        if (k < nlState.history.length - 1) {
+          const nextX = mapX(nlState.history[k + 1]);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(nextX, ty);
+          ctx.stroke();
+        }
+        ctx.fillStyle = k === nlState.history.length - 1 ? '#f43f5e' : '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const curD = nlState.history[nlState.history.length - 1];
+      const err = Math.abs(nlState.pTarget - Math.sin(curD));
+      const deg = (curD * 180) / Math.PI;
+      document.getElementById('nl-status').textContent =
+        `تکرار k=${nlState.history.length - 1} | δ = ${deg.toFixed(2)}° | خطا |ΔP| = ${err.toFixed(4)}`;
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LAB 3: GENUINE COMPLEX GAUSS-SEIDEL SOLVER & ACCELERATION FACTOR CURVE
+    // =========================================================================
+    function cAdd(a, b) { return { r: a.r + b.r, i: a.i + b.i }; }
+    function cSub(a, b) { return { r: a.r - b.r, i: a.i - b.i }; }
+    function cMul(a, b) { return { r: a.r * b.r - a.i * b.i, i: a.r * b.i + a.i * b.r }; }
+    function cDiv(a, b) {
+      const d = b.r * b.r + b.i * b.i;
+      return { r: (a.r * b.r + a.i * b.i) / d, i: (a.i * b.r - a.r * b.i) / d };
+    }
+    function cConj(a) { return { r: a.r, i: -a.i }; }
+    function cAbs(a) { return Math.hypot(a.r, a.i); }
+
+    function runRealGaussSeidel(alpha) {
+      // 3-Bus Transmission Network:
+      // Bus 1: Slack V1 = 1 + j0
+      // Lines: Z12 = 0.05 + j0.15, Z13 = 0.04 + j0.12, Z23 = 0.06 + j0.18
+      const invZ = (r, x) => ({ r: r / (r * r + x * x), i: -x / (r * r + x * x) });
+      const y12 = invZ(0.05, 0.15);
+      const y13 = invZ(0.04, 0.12);
+      const y23 = invZ(0.06, 0.18);
+
+      const Y22 = cAdd(y12, y23);
+      const Y33 = cAdd(y13, y23);
+      const Y21 = { r: -y12.r, i: -y12.i };
+      const Y23 = { r: -y23.r, i: -y23.i };
+      const Y31 = { r: -y13.r, i: -y13.i };
+      const Y32 = { r: -y23.r, i: -y23.i };
+
+      const S2conj = { r: -0.60, i: +0.25 }; // P2 - jQ2 for load P2=-0.6, Q2=-0.25
+      const S3conj = { r: -0.70, i: +0.30 }; // P3 - jQ3 for load P3=-0.7, Q3=-0.30
+
+      const V1 = { r: 1, i: 0 };
+      let V2 = { r: 1, i: 0 };
+      let V3 = { r: 1, i: 0 };
+
+      const errors = [];
+      let converged = false;
+      const maxIter = 50;
+      const eps = 1e-5;
+
+      for (let k = 1; k <= maxIter; k++) {
+        const oldV2 = { ...V2 }, oldV3 = { ...V3 };
+
+        // Bus 2 update
+        let rhs2 = cDiv(S2conj, cConj(V2));
+        rhs2 = cSub(rhs2, cMul(Y21, V1));
+        rhs2 = cSub(rhs2, cMul(Y23, V3));
+        const rawV2 = cDiv(rhs2, Y22);
+        V2 = {
+          r: oldV2.r + alpha * (rawV2.r - oldV2.r),
+          i: oldV2.i + alpha * (rawV2.i - oldV2.i)
+        };
+
+        // Bus 3 update (immediately using new V2!)
+        let rhs3 = cDiv(S3conj, cConj(V3));
+        rhs3 = cSub(rhs3, cMul(Y31, V1));
+        rhs3 = cSub(rhs3, cMul(Y32, V2));
+        const rawV3 = cDiv(rhs3, Y33);
+        V3 = {
+          r: oldV3.r + alpha * (rawV3.r - oldV3.r),
+          i: oldV3.i + alpha * (rawV3.i - oldV3.i)
+        };
+
+        const err = Math.max(cAbs(cSub(V2, oldV2)), cAbs(cSub(V3, oldV3)));
+        if (!isFinite(err) || err > 50) {
+          errors.push(50);
+          break;
+        }
+        errors.push(err);
+        if (err <= eps) {
+          converged = true;
+          break;
+        }
+      }
+      return { converged, iterations: errors.length, errors, V2, V3 };
+    }
+
+    function setGsAlpha(val) {
+      gsAlpha = val;
+      document.getElementById('slider-gs-alpha').value = val;
+      updateGsLab();
+    }
+
+    function updateGsLab() {
+      document.getElementById('val-gs-alpha').textContent = gsAlpha.toFixed(2);
+      const res = runRealGaussSeidel(gsAlpha);
+
+      const badge = document.getElementById('gs-status-badge');
+      const iters = document.getElementById('gs-iter-count');
+      const v2Out = document.getElementById('gs-v2-out');
+      const v3Out = document.getElementById('gs-v3-out');
+
+      if (res.converged) {
+        badge.textContent = '✓ همگرا شد';
+        badge.className = 'font-bold text-emerald-600 dark:text-emerald-400';
+        iters.textContent = `${res.iterations} تکرار`;
+        const mag2 = cAbs(res.V2), ang2 = (Math.atan2(res.V2.i, res.V2.r) * 180) / Math.PI;
+        const mag3 = cAbs(res.V3), ang3 = (Math.atan2(res.V3.i, res.V3.r) * 180) / Math.PI;
+        v2Out.textContent = `${mag2.toFixed(4)} ∠ ${ang2.toFixed(2)}° pu`;
+        v3Out.textContent = `${mag3.toFixed(4)} ∠ ${ang3.toFixed(2)}° pu`;
+      } else {
+        badge.textContent = '✕ واگرایی / عدم همگرایی در ۵۰ تکرار';
+        badge.className = 'font-bold text-rose-600 dark:text-rose-400';
+        iters.textContent = '> 50 (واگرا)';
+        v2Out.textContent = 'نامعتبر';
+        v3Out.textContent = 'نامعتبر';
+      }
+
+      drawGsCanvas(res);
+    }
+
+    function drawGsCanvas(res) {
+      const canvas = document.getElementById('canvas-gs');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const dark = isDark();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 52, padR = 18, padT = 22, padB = 34;
+      const pW = W - padL - padR, pH = H - padT - padB;
+
+      // Axes
+      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H - padB);
+      ctx.lineTo(W - padR, H - padB);
+      ctx.stroke();
+
+      // Log10 error range: from -6 to +1
+      const minLog = -6, maxLog = 1;
+      const mapY = logv => H - padB - ((Math.max(minLog, Math.min(maxLog, logv)) - minLog) / (maxLog - minLog)) * pH;
+      const maxX = Math.max(15, res.errors.length);
+      const mapX = k => padL + ((k - 1) / Math.max(1, maxX - 1)) * pW;
+
+      // Threshold line eps = 10^-5
+      const yEps = mapY(-5);
+      ctx.strokeStyle = '#10b981';
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, yEps);
+      ctx.lineTo(W - padR, yEps);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.font = '10px monospace';
+      ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+      ctx.textAlign = 'right';
+      [-5, -3, -1, 1].forEach(lv => {
+        ctx.fillText(`10^${lv}`, padL - 6, mapY(lv) + 3);
+      });
+      ctx.textAlign = 'center';
+      ctx.fillText('تعداد تکرار (k)', padL + pW / 2, H - 8);
+
+      // Error curve
+      ctx.strokeStyle = res.converged ? '#0d9488' : '#e11d48';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      res.errors.forEach((e, idx) => {
+        const x = mapX(idx + 1);
+        const y = mapY(Math.log10(Math.max(1e-7, e)));
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Points
+      ctx.fillStyle = res.converged ? '#14b8a6' : '#f43f5e';
+      res.errors.forEach((e, idx) => {
+        const x = mapX(idx + 1);
+        const y = mapY(Math.log10(Math.max(1e-7, e)));
+        ctx.beginPath();
+        ctx.arc(x, y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Title
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 11px Vazirmatn, sans-serif';
+      ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
+      ctx.fillText(`منحنی خطای لگاریتمی max|ΔV| به ازای α = ${gsAlpha.toFixed(2)}`, padL + 8, padT + 2);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LAB 4: NEWTON-RAPHSON COORDINATE & JACOBIAN INSPECTOR
+    // =========================================================================
+    function selectNrTab(idx) {
+      activeNrTab = idx;
+      [1, 2, 3].forEach(i => {
+        const btn = document.getElementById(`nr-tab-${i}`);
+        if (i === idx) {
+          btn.className = 'px-3 py-1.5 rounded-lg font-bold transition bg-blue-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg font-bold transition bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        }
+      });
+
+      const root = document.getElementById('nr-tab-content');
+      if (idx === 1) {
+        root.innerHTML = `
+          <div class="text-xs sm:text-sm leading-7 text-slate-700 dark:text-slate-300">
+            در مختصات دکارتی (کارتزین)، ولتاژ هر شین به صورت <span class="math-inline" id="nrt-v"></span> و درایه ادمیتانس به صورت <span class="math-inline" id="nrt-y"></span> بیان می‌شود [۱، روابط ۱۷-۳ تا ۱۷-۱۶]. معادلات توان و دستگاه خطی‌شده ژاکوبین در تکرار kام عبارت‌اند از:
+          </div>
+          <div id="nrt-eq1" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div id="nrt-eq2" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            <strong>محدودیت اصلی:</strong> در این مختصات، مؤلفه‌های E و F هر دو در توان اکتیو و راکتیو کوپلاژ قوی دارند و امکان جداسازی (دکوپله کردن) معادلات وجود ندارد.
+          </div>
+        `;
+        kRender(document.getElementById('nrt-v'), 'V_i = E_i + jF_i');
+        kRender(document.getElementById('nrt-y'), 'Y_{iq} = G_{iq} + jB_{iq}');
+        kRender(document.getElementById('nrt-eq1'), 'P_i = \\sum_{q=1}^{n} \\big[E_i(G_{iq}E_q - B_{iq}F_q) + F_i(G_{iq}F_q + B_{iq}E_q)\\big] \\quad , \\quad Q_i = \\sum_{q=1}^{n} \\big[F_i(G_{iq}E_q - B_{iq}F_q) - E_i(G_{iq}F_q + B_{iq}E_q)\\big]', true);
+        kRender(document.getElementById('nrt-eq2'), '\\begin{bmatrix} \\Delta P^k \\\\ \\Delta Q^k \\end{bmatrix} = \\begin{bmatrix} J_1^k & J_2^k \\\\ J_3^k & J_4^k \\end{bmatrix} \\begin{bmatrix} \\Delta E^k \\\\ \\Delta F^k \\end{bmatrix} \\quad , \\quad J_1 = \\frac{\\partial P}{\\partial E},\\; J_2 = \\frac{\\partial P}{\\partial F},\\; J_3 = \\frac{\\partial Q}{\\partial E},\\; J_4 = \\frac{\\partial Q}{\\partial F}', true);
+      } else if (idx === 2) {
+        root.innerHTML = `
+          <div class="text-xs sm:text-sm leading-7 text-slate-700 dark:text-slate-300">
+            در مختصات قطبی سنتی (روش <span class="math-inline" id="nrt-name"></span> در [۱] و فرم اصلی کتاب سعادت [۲])، متغیرهای مجهول مستقیماً زاویه <span class="math-inline" id="nrt-d"></span> و دامنه ولتاژ <span class="math-inline" id="nrt-v"></span> هستند [۱، رابطه ۱۷-۴۱]:
+          </div>
+          <div id="nrt-eq1" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div id="nrt-eq2" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            <strong>نکته محاسباتی:</strong> در این فرم، ضرایب غیرقطری زیرماتریس‌های J₂ و J₄ فاقد ضریب V_q هستند و ساختار آن‌ها با J₁ و J₃ تقارن کامل ندارد.
+          </div>
+        `;
+        kRender(document.getElementById('nrt-name'), 'NR\\#2');
+        kRender(document.getElementById('nrt-d'), '\\delta_i');
+        kRender(document.getElementById('nrt-v'), '|V_i|');
+        kRender(document.getElementById('nrt-eq1'), '\\begin{bmatrix} \\Delta P^k \\\\ \\Delta Q^k \\end{bmatrix} = \\begin{bmatrix} J_1^k & J_2^k \\\\ J_3^k & J_4^k \\end{bmatrix} \\begin{bmatrix} \\Delta \\delta^k \\\\ \\Delta |V|^k \\end{bmatrix} \\quad , \\quad J_1=\\frac{\\partial P}{\\partial\\delta},\\; J_2=\\frac{\\partial P}{\\partial |V|},\\; J_3=\\frac{\\partial Q}{\\partial\\delta},\\; J_4=\\frac{\\partial Q}{\\partial |V|}', true);
+        kRender(document.getElementById('nrt-eq2'), '\\left(\\frac{\\partial P_i}{\\partial\\delta_q}\\right)^k = V_i^k V_q^k |Y_{iq}|\\sin(\\delta_i^k-\\delta_q^k-\\theta_{iq}) \\qquad , \\qquad \\left(\\frac{\\partial P_i}{\\partial V_q}\\right)^k = V_i^k |Y_{iq}|\\cos(\\delta_i^k-\\delta_q^k-\\theta_{iq})', true);
+      } else {
+        root.innerHTML = `
+          <div class="text-xs sm:text-sm leading-7 text-slate-700 dark:text-slate-300">
+            در مختصات قطبی پیراسته (روش <span class="math-inline" id="nrt-name"></span> در [۱، رابطه ۱۷-۶۴])، مجهول ولتاژ به صورت نسبی <span class="math-inline" id="nrt-dv"></span> تعریف شده و ستون‌های دوم ماتریس ژاکوبین در <span class="math-inline" id="nrt-vq"></span> ضرب می‌شوند تا تقارن و سرعت محاسباتی بیشینه شود:
+          </div>
+          <div id="nrt-eq1" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div id="nrt-eq2" class="math-block bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+            ✓ مزیت کلیدی: عبارت مشترک Vᵢ V_q |Yᵢ_q| در تمامی زیرماتریس‌های [H]، [M]، [N] و [L] ظاهر می‌شود (جدول ۱۷-۳ کتاب عابدی) و بستر مستقیم استخراج روش‌های DNR و FDNR است.
+          </div>
+        `;
+        kRender(document.getElementById('nrt-name'), 'NR\\#3');
+        kRender(document.getElementById('nrt-dv'), '\\Delta V^k / V^k');
+        kRender(document.getElementById('nrt-vq'), 'V_q^k');
+        kRender(document.getElementById('nrt-eq1'), '\\begin{bmatrix} \\Delta P^k \\\\ \\Delta Q^k \\end{bmatrix} = \\begin{bmatrix} H^k & M^k \\\\ N^k & L^k \\end{bmatrix} \\begin{bmatrix} \\Delta \\delta^k \\\\ \\frac{\\Delta V^k}{V^k} \\end{bmatrix} \\quad , \\quad H_{iq}=\\frac{\\partial P_i}{\\partial\\delta_q},\\; M_{iq}=V_q\\frac{\\partial P_i}{\\partial V_q},\\; N_{iq}=\\frac{\\partial Q_i}{\\partial\\delta_q},\\; L_{iq}=V_q\\frac{\\partial Q_i}{\\partial V_q}', true);
+        kRender(document.getElementById('nrt-eq2'), 'H_{iq}^k = L_{iq}^k = V_i^k V_q^k |Y_{iq}|\\sin(\\delta_i^k-\\delta_q^k-\\theta_{iq}) \\qquad , \\qquad M_{iq}^k = -N_{iq}^k = V_i^k V_q^k |Y_{iq}|\\cos(\\delta_i^k-\\delta_q^k-\\theta_{iq})', true);
+      }
+    }
+
+    // =========================================================================
+    // LAB 5: DNR LIVE SIMULATION & JACOBIAN MATRIX
+    // =========================================================================
+    function computeDnr() {
+      const xr = dnrState.xr;
+      const R = dnrState.zMag / Math.sqrt(1 + xr * xr);
+      const X = R * xr;
+      const den = R * R + X * X;
+      const g = R / den, b = -X / den;
+      const G22 = g, B22 = b, G21 = -g, B21 = -b;
+      const V1 = 1.0, V2 = dnrState.v2;
+      const d = -(dnrState.deltaDeg * Math.PI) / 180;
+      const c = Math.cos(d), s = Math.sin(d);
+
+      // Line flow from Bus 1 to Bus 2
+      const vr = V1 - V2 * c, vi = -V2 * s;
+      const ir = vr * g - vi * b, ii = vr * b + vi * g;
+      const P12 = V1 * ir, Q12 = -V1 * ii;
+
+      // Diagonal bus-2 Jacobian terms
+      const H22 = V2 * V1 * (-G21 * s + B21 * c);
+      const M22 = 2 * V2 * V2 * G22 + V2 * V1 * (G21 * c + B21 * s);
+      const N22 = V2 * V1 * (G21 * c + B21 * s);
+      const L22 = -2 * V2 * V2 * B22 + V2 * V1 * (G21 * s - B21 * c);
+
+      const d12 = (dnrState.deltaDeg * Math.PI) / 180;
+      const gCos = Math.abs(G21 * Math.cos(d12));
+      const bSin = Math.abs(B21 * Math.sin(d12));
+
+      const H = H22;
+      const M = notation === 'abedi' ? M22 : M22 / V2;
+      const N = N22;
+      const L = notation === 'abedi' ? L22 : L22 / V2;
+
+      return { R, X, P12, Q12, H, M, N, L, gCos, bSin };
+    }
+
+    function setDnrPreset(p) {
+      if (p === 'dist') { dnrState.xr = 0.6; dnrState.deltaDeg = 8; dnrState.v2 = 0.96; }
+      else if (p === 'trans') { dnrState.xr = 15.0; dnrState.deltaDeg = 5; dnrState.v2 = 0.99; }
+      else { dnrState.xr = 12.0; dnrState.deltaDeg = 38; dnrState.v2 = 0.92; }
+      document.getElementById('dnr-sl-xr').value = dnrState.xr;
+      document.getElementById('dnr-sl-d').value = dnrState.deltaDeg;
+      document.getElementById('dnr-sl-v').value = dnrState.v2;
+      updateDnrMath();
+    }
+
+    function updateDnrMath() {
+      const r = computeDnr();
+      document.getElementById('dnr-val-xr').textContent = dnrState.xr.toFixed(1);
+      document.getElementById('dnr-val-d').textContent = `${dnrState.deltaDeg}°`;
+      document.getElementById('dnr-val-v').textContent = `${dnrState.v2.toFixed(2)} pu`;
+
+      if (notation === 'abedi') {
+        document.getElementById('dnr-lbl-h').textContent = 'H = ∂P/∂δ';
+        document.getElementById('dnr-lbl-m').textContent = 'M = V·∂P/∂V';
+        document.getElementById('dnr-lbl-n').textContent = 'N = ∂Q/∂δ';
+        document.getElementById('dnr-lbl-l').textContent = 'L = V·∂Q/∂V';
+        kRender(document.getElementById('dnr-final-eq'),
+          '\\begin{bmatrix} \\Delta P^k \\\\ \\Delta Q^k \\end{bmatrix} = \\begin{bmatrix} H^k & 0 \\\\ 0 & L^k \\end{bmatrix} \\begin{bmatrix} \\Delta\\delta^k \\\\ \\frac{\\Delta V^k}{V^k} \\end{bmatrix} \\implies [\\Delta\\delta^k] = [H^k]^{-1}[\\Delta P^k] \\; , \\; \\left[\\frac{\\Delta V^k}{V^k}\\right] = [L^k]^{-1}[\\Delta Q^k]', true);
+      } else {
+        document.getElementById('dnr-lbl-h').textContent = 'J₁ = ∂P/∂δ';
+        document.getElementById('dnr-lbl-m').textContent = 'J₂ = ∂P/∂|V|';
+        document.getElementById('dnr-lbl-n').textContent = 'J₃ = ∂Q/∂δ';
+        document.getElementById('dnr-lbl-l').textContent = 'J₄ = ∂Q/∂|V|';
+        kRender(document.getElementById('dnr-final-eq'),
+          '\\begin{bmatrix} \\Delta P \\\\ \\Delta Q \\end{bmatrix} = \\begin{bmatrix} J_1 & 0 \\\\ 0 & J_4 \\end{bmatrix} \\begin{bmatrix} \\Delta\\delta \\\\ \\Delta |V| \\end{bmatrix} \\implies \\Delta P = J_1 \\Delta\\delta \\; , \\; \\Delta Q = J_4 \\Delta |V|', true);
+      }
+
+      document.getElementById('dnr-num-h').textContent = r.H.toFixed(2);
+      document.getElementById('dnr-num-m').textContent = r.M.toFixed(2);
+      document.getElementById('dnr-num-n').textContent = r.N.toFixed(2);
+      document.getElementById('dnr-num-l').textContent = r.L.toFixed(2);
+      document.getElementById('dnr-gcos').textContent = r.gCos.toFixed(2);
+      document.getElementById('dnr-bsin').textContent = r.bSin.toFixed(2);
+
+      const diag = (Math.abs(r.H) + Math.abs(r.L)) / 2;
+      const off = (Math.abs(r.M) + Math.abs(r.N)) / 2;
+      const pct = Math.min(100, Math.round((off / Math.max(0.01, diag)) * 100));
+
+      document.getElementById('dnr-ratio-pct').textContent = `${pct}%`;
+      const bar = document.getElementById('dnr-ratio-bar');
+      bar.style.width = `${pct}%`;
+
+      const cH = document.getElementById('dnr-cell-h');
+      const cL = document.getElementById('dnr-cell-l');
+      const cM = document.getElementById('dnr-cell-m');
+      const cN = document.getElementById('dnr-cell-n');
+      const st = document.getElementById('dnr-status');
+
+      cH.className = 'p-3 rounded-xl border text-center transition-all bg-amber-50 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200';
+      cL.className = 'p-3 rounded-xl border text-center transition-all bg-cyan-50 dark:bg-cyan-950/30 border-cyan-300 dark:border-cyan-700 text-cyan-900 dark:text-cyan-200';
+
+      if (pct <= 22) {
+        st.textContent = '✓ دکوپلاژ بسیار مطلوب';
+        st.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300';
+        bar.className = 'h-full bg-emerald-500 transition-all duration-300';
+        cM.className = cN.className = 'p-3 rounded-xl border text-center transition-all bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 text-slate-400 opacity-65';
+      } else if (pct <= 48) {
+        st.textContent = '⚠ دکوپلاژ متوسط';
+        st.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300';
+        bar.className = 'h-full bg-amber-500 transition-all duration-300';
+        cM.className = cN.className = 'p-3 rounded-xl border text-center transition-all bg-amber-50/60 dark:bg-amber-950/20 border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-200';
+      } else {
+        st.textContent = '✕ کوپلاژ قوی (تقریب DNR نامناسب)';
+        st.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+        bar.className = 'h-full bg-rose-500 transition-all duration-300';
+        cM.className = cN.className = 'p-3 rounded-xl border text-center transition-all bg-rose-50 dark:bg-rose-950/40 border-rose-400 dark:border-rose-700 text-rose-800 dark:text-rose-200';
+      }
+    }
+
+    function drawDnrCanvas() {
+      const canvas = document.getElementById('canvas-dnr');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const dark = isDark();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const res = computeDnr();
+      const x1 = W * 0.16, x2 = W * 0.84, cy = H * 0.52;
+
+      // Transmission line
+      ctx.strokeStyle = dark ? '#475569' : '#94a3b8';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, cy);
+      ctx.lineTo(x2, cy);
+      ctx.stroke();
+
+      // Series impedance box
+      const mx = (x1 + x2) / 2;
+      ctx.fillStyle = dark ? '#1e293b' : '#f8fafc';
+      ctx.strokeStyle = dark ? '#475569' : '#cbd5e1';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(mx - 52, cy - 18, 104, 36, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = dark ? '#e2e8f0' : '#0f172a';
+      ctx.fillText(`Z = ${res.R.toFixed(3)} + j${res.X.toFixed(3)}`, mx, cy + 4);
+
+      // Active Power P particles (top)
+      const pCount = Math.min(9, Math.max(2, Math.round(Math.abs(res.P12) * 1.5)));
+      const pSpeed = Math.max(-3, Math.min(3, res.P12 * 0.45));
+      if (Math.abs(res.P12) > 0.05) {
+        for (let i = 0; i < pCount; i++) {
+          let t = ((i / pCount) + animTick * pSpeed * 0.13) % 1;
+          if (t < 0) t += 1;
+          ctx.beginPath();
+          ctx.arc(x1 + t * (x2 - x1), cy - 36, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+        }
+      }
+
+      // Reactive Power Q particles (bottom)
+      const qCount = Math.min(9, Math.max(2, Math.round(Math.abs(res.Q12) * 1.7)));
+      const qSpeed = Math.max(-3, Math.min(3, res.Q12 * 0.55));
+      if (Math.abs(res.Q12) > 0.05) {
+        for (let i = 0; i < qCount; i++) {
+          let t = ((i / qCount) + animTick * qSpeed * 0.13) % 1;
+          if (t < 0) t += 1;
+          ctx.beginPath();
+          ctx.arc(x1 + t * (x2 - x1), cy + 38 + Math.sin(t * 16 + animTick * 3) * 3, 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#06b6d4';
+          ctx.fill();
+        }
+      }
+
+      // Flow labels
+      ctx.font = 'bold 11px Vazirmatn, monospace';
+      ctx.fillStyle = dark ? '#fcd34d' : '#b45309';
+      ctx.fillText(`توان اکتیو P = ${res.P12 >= 0 ? '+' : ''}${res.P12.toFixed(2)} pu`, mx, cy - 50);
+      ctx.fillStyle = dark ? '#67e8f9' : '#0e7490';
+      ctx.fillText(`توان راکتیو Q = ${res.Q12 >= 0 ? '+' : ''}${res.Q12.toFixed(2)} pu`, mx, cy + 62);
+
+      // Bus bars & phasor indicators
+      const drawBus = (x, label, vStr, deg, col, sc) => {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, cy - 30);
+        ctx.lineTo(x, cy + 30);
+        ctx.stroke();
+
+        // Phasor compass
+        const py = cy - 58, r = 17 * sc;
+        ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(x, py, 17, 0, Math.PI * 2);
+        ctx.stroke();
+        const rad = (deg * Math.PI) / 180;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(x, py);
+        ctx.lineTo(x + Math.cos(rad) * r, py - Math.sin(rad) * r);
+        ctx.stroke();
+
+        ctx.font = 'bold 11px Vazirmatn, sans-serif';
+        ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+        ctx.fillText(label, x, cy + 52);
+        ctx.font = 'bold 10px monospace';
+        ctx.fillStyle = col;
+        ctx.fillText(`${vStr} ∠${deg}°`, x, cy + 68);
+      };
+
+      drawBus(x1, 'شین ۱ (مرجع)', '1.00 pu', 0, '#2563eb', 1.0);
+      drawBus(x2, 'شین ۲', `${dnrState.v2.toFixed(2)} pu`, -dnrState.deltaDeg, '#d97706', dnrState.v2);
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // LAB 6: FDNR 3-STEP MORPHER & 4-METHOD BENCHMARK
+    // =========================================================================
+    function toggleFdnr(step) {
+      if (step === 1) {
+        fdnrState.s1 = !fdnrState.s1;
+        if (!fdnrState.s1) { fdnrState.s2 = false; fdnrState.s3 = false; }
+      } else if (step === 2) {
+        fdnrState.s2 = !fdnrState.s2;
+        if (fdnrState.s2) fdnrState.s1 = true;
+        if (!fdnrState.s2) fdnrState.s3 = false;
+      } else {
+        fdnrState.s3 = !fdnrState.s3;
+        if (fdnrState.s3) { fdnrState.s1 = true; fdnrState.s2 = true; }
+      }
+      updateFdnrDisplay();
+    }
+
+    function setAllFdnrSteps(flag) {
+      fdnrState.s1 = fdnrState.s2 = fdnrState.s3 = flag;
+      updateFdnrDisplay();
+    }
+
+    function updateFdnrDisplay() {
+      [1, 2, 3].forEach(i => {
+        const active = fdnrState['s' + i];
+        const btn = document.getElementById(`fdnr-btn-${i}`);
+        const ico = document.getElementById(`fdnr-ico-${i}`);
+        if (active) {
+          btn.className = 'w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3 bg-sky-50 dark:bg-sky-950/40 border-sky-400 dark:border-sky-600 text-slate-900 dark:text-white';
+          ico.className = 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 bg-sky-600 text-white';
+          ico.textContent = '✓';
+        } else {
+          btn.className = 'w-full text-right p-3.5 rounded-xl border transition flex items-start gap-3 bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:border-sky-400';
+          ico.className = 'w-6 h-6 rounded-full flex items-center justify-center text-xs font-black shrink-0 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+          ico.textContent = i === 1 ? '۱' : i === 2 ? '۲' : '۳';
+        }
+      });
+
+      const box = document.getElementById('fdnr-box');
+      const badge = document.getElementById('fdnr-badge');
+      const tag = document.getElementById('fdnr-tag');
+      const l1 = document.getElementById('fdnr-lbl-1');
+      const l2 = document.getElementById('fdnr-lbl-2');
+      const m1 = document.getElementById('fdnr-math-1');
+      const m2 = document.getElementById('fdnr-math-2');
+      const m3 = document.getElementById('fdnr-math-3');
+      const exp = document.getElementById('fdnr-explain');
+      const isA = notation === 'abedi';
+
+      box.classList.remove('frozen-state');
+      l1.textContent = isA ? 'زیرماتریس توان اکتیو [Hᵏ]:' : 'زیرماتریس توان اکتیو J₁:';
+      l2.textContent = isA ? 'زیرماتریس توان راکتیو [Lᵏ]:' : 'زیرماتریس توان راکتیو J₄:';
+
+      if (!fdnrState.s1) {
+        tag.textContent = 'Step 0 / 3 (DNR)';
+        badge.textContent = 'حالت پایه: روش DNR (وابسته به تکرار k)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300';
+        if (isA) {
+          kRender(m1, 'H_{ii}^k = -Q_i^k - (V_i^k)^2 B_{ii} \\quad , \\quad H_{iq}^k = V_i^k V_q^k[G_{iq}\\sin(\\delta_i^k-\\delta_q^k) - B_{iq}\\cos(\\delta_i^k-\\delta_q^k)]', true);
+          kRender(m2, 'L_{ii}^k = +Q_i^k - (V_i^k)^2 B_{ii} \\quad , \\quad L_{iq}^k = V_i^k V_q^k[G_{iq}\\sin(\\delta_i^k-\\delta_q^k) - B_{iq}\\cos(\\delta_i^k-\\delta_q^k)]', true);
+          kRender(m3, '[\\Delta P^k] = [H^k][\\Delta\\delta^k] \\qquad , \\qquad [\\Delta Q^k] = [L^k]\\left[\\frac{\\Delta V^k}{V^k}\\right]', true);
+        } else {
+          kRender(m1, 'J_{1,ii} = -Q_i - |V_i|^2 B_{ii} \\quad , \\quad J_{1,ij} = -|V_i||V_j||Y_{ij}|\\sin(\\theta_{ij}-\\delta_i+\\delta_j)', true);
+          kRender(m2, 'J_{4,ii} = +Q_i - |V_i| B_{ii} \\quad , \\quad J_{4,ij} = -|V_i||Y_{ij}|\\sin(\\theta_{ij}-\\delta_i+\\delta_j)', true);
+          kRender(m3, '\\Delta P = J_1 \\Delta\\delta \\qquad , \\qquad \\Delta Q = J_4 \\Delta |V|', true);
+        }
+        exp.textContent = 'در این مرحله، هر دو زیرماتریس به زاویه فاز، دامنه ولتاژ و توان راکتیو وابسته بوده و ناگزیر باید در هر تکرار بازسازی و معکوس شوند.';
+      } else if (!fdnrState.s2) {
+        tag.textContent = 'Step 1 / 3';
+        badge.textContent = 'مرحله ۱: حذف وابستگی به زاویه فاز (δᵏ)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-300';
+        if (isA) {
+          kRender(m1, 'H_{ii}^k = -Q_i^k - (V_i^k)^2 B_{ii} \\quad , \\quad H_{iq}^k \\approx -B_{iq} V_i^k V_q^k', true);
+          kRender(m2, 'L_{ii}^k = +Q_i^k - (V_i^k)^2 B_{ii} \\quad , \\quad L_{iq}^k \\approx -B_{iq} V_i^k V_q^k', true);
+          kRender(m3, '\\text{توابع مثلثاتی حذف شدند؛ تنها } Q_i^k \\text{ و } V^k \\text{ باقی مانده‌اند.}', true);
+        } else {
+          kRender(m1, 'J_{1,ii} = -Q_i - |V_i|^2 B_{ii} \\quad , \\quad J_{1,ij} \\approx -|V_i||V_j| B_{ij}', true);
+          kRender(m2, 'J_{4,ii} = +Q_i - |V_i| B_{ii} \\quad , \\quad J_{4,ij} \\approx -|V_i| B_{ij}', true);
+          kRender(m3, '\\text{توابع مثلثاتی حذف شدند؛ گام بعدی حذف } Q_i \\text{ از قطر اصلی است.}', true);
+        }
+        exp.textContent = 'با اعمال فرض اختلاف زاویه کوچک بین شین‌های مجاور، تمامی توابع سینوس و کسینوس از درایه‌های غیرقطری حذف گردیدند.';
+      } else if (!fdnrState.s3) {
+        tag.textContent = 'Step 2 / 3';
+        badge.textContent = 'مرحله ۲: حذف Qᵢ و یکسان شدن دو زیرماتریس';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-cyan-100 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-300';
+        if (isA) {
+          kRender(m1, 'H_{ii}^k \\approx -B_{ii}(V_i^k)^2 \\quad , \\quad H_{iq}^k \\approx -B_{iq} V_i^k V_q^k', true);
+          kRender(m2, 'L_{ii}^k \\approx -B_{ii}(V_i^k)^2 \\quad , \\quad L_{iq}^k \\approx -B_{iq} V_i^k V_q^k \\implies [L^k] = [H^k]', true);
+          kRender(m3, '\\frac{\\Delta P_i^k}{V_i^k} = -\\sum_{q=2}^{n} V_q^k B_{iq}\\Delta\\delta_q^k \\quad , \\quad \\frac{\\Delta Q_i^k}{V_i^k} = -\\sum_{q=2}^{n} V_q^k B_{iq}\\frac{\\Delta V_q^k}{V_q^k}', true);
+        } else {
+          kRender(m1, 'J_{1,ii} \\approx -|V_i|^2 B_{ii} \\quad , \\quad J_{1,ij} \\approx -|V_i||V_j| B_{ij}', true);
+          kRender(m2, 'J_{4,ii} \\approx -|V_i| B_{ii} \\quad , \\quad J_{4,ij} \\approx -|V_i| B_{ij}', true);
+          kRender(m3, '\\text{جمله } Q_i \\text{ حذف شد؛ با اعمال } |V_i|^2 \\approx |V_i| \\text{ و } |V_j| \\approx 1 \\text{ ماتریس ثابت می‌شود.}', true);
+        }
+        exp.textContent = 'چون سوسپتانس خودی خطوط بسیار بزرگ‌تر از توان راکتیو تزریقی است، با حذف Qᵢ دو زیرماتریس در فرم عابدی دقیقاً برابر می‌شوند.';
+      } else {
+        box.classList.add('frozen-state');
+        tag.textContent = 'Step 3 / 3 (FDNR)';
+        badge.textContent = '✓ مرحله نهایی: روش مجزای سریع (ماتریس کاملاً ثابت)';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-600 text-white';
+        if (isA) {
+          kRender(m1, '[B] = -\\text{Imag}[Y_{bus}] \\quad (\\text{با حذف سطر و ستون شین مرجع SLB})', true);
+          kRender(m2, '[B_{new}] \\quad (\\text{با حذف سطر و ستون SLB و شین‌های PVB})', true);
+          kRender(m3, '[\\Delta\\delta^k] = [B]^{-1}\\left[\\frac{\\Delta P^k}{V^k}\\right] \\qquad , \\qquad \\left[\\frac{\\Delta V^k}{V^k}\\right] = [B_{new}]^{-1}\\left[\\frac{\\Delta Q^k}{V^k}\\right]', true);
+        } else {
+          kRender(m1, 'B\' = \\text{Imag}[Y_{bus}] \\quad (\\text{مرتبه } n-1 \\text{، ثابت در کلیه تکرارها})', true);
+          kRender(m2, 'B\'\' = \\text{Imag}[Y_{bus}] \\quad (\\text{مرتبه } n-1-m \\text{ با حذف شین‌های PV})', true);
+          kRender(m3, '\\Delta\\delta = -[B\']^{-1}\\frac{\\Delta P}{|V|} \\qquad , \\qquad \\Delta |V| = -[B\'\']^{-1}\\frac{\\Delta Q}{|V|}', true);
+        }
+        exp.textContent = 'ماتریس‌های ضرایب کاملاً ثابت و مستقل از تکرار شدند. در نتیجه، معکوس (یا تجزیه LU) تنها یک‌بار پیش از شروع حلقه تکرار محاسبه گردیده و سرعت حل در شبکه‌های بزرگ به طرز چشمگیری افزایش می‌یابد.';
+      }
+    }
+
+    // 4-Method Benchmark Animation
+    function runBenchmark() {
+      if (fdnrState.benchRunning) return;
+      fdnrState.benchRunning = true;
+      const btn = document.getElementById('btn-bench');
+      btn.disabled = true;
+      btn.textContent = 'در حال شبیه‌سازی...';
+      const N = parseInt(document.getElementById('bench-size').value, 10);
+      const resBox = document.getElementById('bm-result');
+      resBox.classList.add('hidden');
+
+      const s = N === 5 ? 1 : N === 30 ? 2.6 : 7.5;
+      const items = [
+        { id: 'gs', iter: N === 5 ? 17 : N === 30 ? 68 : 280, init: 0, per: 2.2 * Math.sqrt(s) },
+        { id: 'nr', iter: 3, init: 0, per: 46 * s },
+        { id: 'dnr', iter: 6, init: 0, per: 14 * s },
+        { id: 'fdnr', iter: N === 5 ? 10 : 14, init: 10 * s, per: 1.5 * Math.sqrt(s) }
+      ];
+
+      const maxT = Math.max(...items.map(m => m.init + m.iter * m.per));
+      const dur = 3200;
+      const t0 = performance.now();
+
+      function frame(now) {
+        const p = Math.min(1, (now - t0) / dur);
+        const simT = p * maxT;
+
+        items.forEach(m => {
+          const need = m.init + m.iter * m.per;
+          const cur = Math.min(simT, need);
+          const k = cur < m.init ? 0 : Math.min(m.iter, cur >= need ? m.iter : Math.floor((cur - m.init) / m.per));
+          const pct = Math.min(100, (cur / need) * 100);
+          const bar = document.getElementById(`bm-bar-${m.id}`);
+          bar.style.width = `${pct.toFixed(1)}%`;
+          bar.textContent = cur >= need ? 'همگرا ✓' : '';
+          document.getElementById(`bm-stat-${m.id}`).textContent =
+            `تکرار: ${k}/${m.iter} | زمان نسبی: ${cur.toFixed(1)} ms`;
+        });
+
+        if (p < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          fdnrState.benchRunning = false;
+          btn.disabled = false;
+          btn.textContent = '↻ اجرای مجدد مقایسه';
+          const nrT = items[1].iter * items[1].per;
+          const fdT = items[3].init + items[3].iter * items[3].per;
+          resBox.classList.remove('hidden');
+          resBox.textContent = `نتیجه تحلیل برای شبکه ${N} شینه: با وجود آنکه روش FDNR تعداد تکرار بیشتری (${items[3].iter} در برابر ۳ تکرار NR کامل) طی کرد، اما به دلیل حذف بازسازی و معکوس‌سازی ماتریس در هر تکرار، حدود ${(nrT / fdT).toFixed(1)} برابر سریع‌تر از نیوتن-رافسون کامل به جواب نهایی همگرا شد.`;
+        }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // LAB 7: 3-BUS DCPF SOLVER & SINE ERROR PLOT
+    // =========================================================================
+    function updateDcpf() {
+      const b12 = 1 / dcState.x12;
+      const b13 = 1 / dcState.x13;
+      const b23 = 1 / dcState.x23;
+
+      const B22 = b12 + b23;
+      const B33 = b13 + b23;
+      const B23 = -b23;
+      const det = B22 * B33 - B23 * B23;
+
+      dcState.d2Rad = (B33 * dcState.p2 - B23 * dcState.p3) / det;
+      dcState.d3Rad = (-B23 * dcState.p2 + B22 * dcState.p3) / det;
+      dcState.d2Deg = (dcState.d2Rad * 180) / Math.PI;
+      dcState.d3Deg = (dcState.d3Rad * 180) / Math.PI;
+
+      dcState.p12 = (0 - dcState.d2Rad) / dcState.x12;
+      dcState.p13 = (0 - dcState.d3Rad) / dcState.x13;
+      dcState.p23 = (dcState.d2Rad - dcState.d3Rad) / dcState.x23;
+      const p1 = -(dcState.p2 + dcState.p3);
+
+      document.getElementById('dc-v-p2').textContent = `${dcState.p2 >= 0 ? '+' : ''}${dcState.p2.toFixed(2)} pu`;
+      document.getElementById('dc-v-p3').textContent = `${dcState.p3 >= 0 ? '+' : ''}${dcState.p3.toFixed(2)} pu`;
+      document.getElementById('dc-v-x12').textContent = dcState.x12.toFixed(2);
+      document.getElementById('dc-v-x13').textContent = dcState.x13.toFixed(2);
+      document.getElementById('dc-v-x23').textContent = dcState.x23.toFixed(2);
+
+      document.getElementById('dc-f12').textContent = `${dcState.p12 >= 0 ? '+' : ''}${dcState.p12.toFixed(2)} pu`;
+      document.getElementById('dc-f13').textContent = `${dcState.p13 >= 0 ? '+' : ''}${dcState.p13.toFixed(2)} pu`;
+      document.getElementById('dc-f23').textContent = `${dcState.p23 >= 0 ? '+' : ''}${dcState.p23.toFixed(2)} pu`;
+      document.getElementById('dc-p1-out').textContent = `${p1 >= 0 ? '+' : ''}${p1.toFixed(2)} pu`;
+
+      const tex = `\\begin{bmatrix} ${dcState.p2.toFixed(2)} \\\\ ${dcState.p3.toFixed(2)} \\end{bmatrix} = \\begin{bmatrix} ${B22.toFixed(1)} & ${B23.toFixed(1)} \\\\ ${B23.toFixed(1)} & ${B33.toFixed(1)} \\end{bmatrix} \\begin{bmatrix} ${dcState.d2Rad.toFixed(3)} \\\\ ${dcState.d3Rad.toFixed(3)} \\end{bmatrix}`;
+      kRender(document.getElementById('dc-mat-out'), tex, true);
+
+      drawDcpfErrorChart();
+    }
+
+    function drawDcpfNetwork() {
+      const canvas = document.getElementById('canvas-dcpf');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const dark = isDark();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const b1 = { x: W * 0.50, y: H * 0.22, name: 'شین ۱ (SLB)', deg: 0, col: '#10b981' };
+      const b2 = { x: W * 0.20, y: H * 0.78, name: 'شین ۲', deg: dcState.d2Deg, col: '#7c3aed' };
+      const b3 = { x: W * 0.80, y: H * 0.78, name: 'شین ۳', deg: dcState.d3Deg, col: '#2563eb' };
+
+      const drawEdge = (a, b, flow, xVal, dyLabel) => {
+        ctx.strokeStyle = dark ? '#475569' : '#cbd5e1';
+        ctx.lineWidth = Math.max(2, Math.min(8, 1.1 / xVal));
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        const cnt = Math.min(8, Math.max(2, Math.round(Math.abs(flow) * 4)));
+        const spd = Math.max(-2.6, Math.min(2.6, flow * 0.6));
+        if (Math.abs(flow) > 0.02) {
+          for (let i = 0; i < cnt; i++) {
+            let t = ((i / cnt) + animTick * spd * 0.14) % 1;
+            if (t < 0) t += 1;
+            ctx.beginPath();
+            ctx.arc(a.x + t * (b.x - a.x), a.y + t * (b.y - a.y), 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b';
+            ctx.fill();
+          }
+        }
+
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2 + dyLabel;
+        ctx.fillStyle = dark ? '#1e293b' : '#f8fafc';
+        ctx.strokeStyle = dark ? '#6d28d9' : '#a78bfa';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(mx - 36, my - 11, 72, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = 'bold 10.5px monospace';
+        ctx.fillStyle = dark ? '#ddd6fe' : '#5b21b6';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${flow >= 0 ? '' : '-'}${Math.abs(flow).toFixed(2)} pu`, mx, my + 3.5);
+      };
+
+      drawEdge(b1, b2, dcState.p12, dcState.x12, -8);
+      drawEdge(b1, b3, dcState.p13, dcState.x13, -8);
+      drawEdge(b2, b3, dcState.p23, dcState.x23, 18);
+
+      [b1, b2, b3].forEach(n => {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 24, 0, Math.PI * 2);
+        ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = n.col;
+        ctx.stroke();
+
+        ctx.font = 'bold 10.5px Vazirmatn, sans-serif';
+        ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.name, n.x, n.y - 2);
+        ctx.font = 'bold 10px monospace';
+        ctx.fillStyle = n.col;
+        ctx.fillText(`δ=${n.deg.toFixed(1)}°`, n.x, n.y + 12);
+      });
+
+      ctx.restore();
+    }
+
+    function drawDcpfErrorChart() {
+      const canvas = document.getElementById('canvas-dcpf-err');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const W = rect.width, H = rect.height;
+      const dark = isDark();
+
+      ctx.fillStyle = dark ? '#0f172a' : '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+
+      const padL = 34, padR = 14, padT = 14, padB = 24;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const maxDeg = 60, maxRad = (maxDeg * Math.PI) / 180;
+
+      ctx.strokeStyle = dark ? '#334155' : '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, padT);
+      ctx.lineTo(padL, H - padB);
+      ctx.lineTo(W - padR, H - padB);
+      ctx.stroke();
+
+      ctx.font = '9.5px monospace';
+      ctx.fillStyle = dark ? '#94a3b8' : '#64748b';
+      ctx.textAlign = 'center';
+      [0, 15, 30, 45, 60].forEach(d => ctx.fillText(`${d}°`, padL + (d / maxDeg) * pW, H - 7));
+
+      // Linear DC: y = rad
+      ctx.strokeStyle = '#7c3aed';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, H - padB);
+      ctx.lineTo(padL + pW, padT);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Exact AC: y = sin(rad)
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let d = 0; d <= maxDeg; d++) {
+        const rad = (d * Math.PI) / 180;
+        const x = padL + (d / maxDeg) * pW;
+        const y = H - padB - (Math.sin(rad) / maxRad) * pH;
+        if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      const maxDiff = Math.min(maxDeg, Math.max(
+        Math.abs(dcState.d2Deg),
+        Math.abs(dcState.d3Deg),
+        Math.abs(dcState.d2Deg - dcState.d3Deg)
+      ));
+      const cRad = (maxDiff * Math.PI) / 180;
+      const cx = padL + (maxDiff / maxDeg) * pW;
+      const yLin = H - padB - (cRad / maxRad) * pH;
+      const ySin = H - padB - (Math.sin(cRad) / maxRad) * pH;
+
+      ctx.strokeStyle = '#e11d48';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, yLin); ctx.lineTo(cx, ySin); ctx.stroke();
+      ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.arc(cx, yLin, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(cx, ySin, 4, 0, Math.PI * 2); ctx.fill();
+
+      const errPct = cRad > 0.001 ? ((cRad - Math.sin(cRad)) / Math.sin(cRad)) * 100 : 0;
+      const pill = document.getElementById('dc-err-pill');
+      pill.textContent = `حداکثر زاویه ${maxDiff.toFixed(1)}° | خطا: ${errPct.toFixed(1)}%`;
+      pill.className = errPct < 3
+        ? 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300'
+        : errPct < 10
+        ? 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300'
+        : 'text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300';
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // CHAPTER 8: FORMAL SELF-ASSESSMENT QUIZ
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        q: '۱. علت اصلی انتخاب حداقل یک شین به عنوان شین مرجع (SLB) در مسئله پخش بار چیست؟',
+        opts: [
+          'تلفات کل شبکه پیش از حل معادلات نامعلوم است و باید یک شین جبران توازن توان و مرجع زاویه فاز را بر عهده بگیرد.',
+          'تمامی ژنراتورهای شبکه به شین مرجع متصل می‌شوند.',
+          'ماتریس ادمیتانس بدون شین مرجع مختلط نخواهد بود.'
+        ],
+        ans: 0,
+        exp: 'از آنجا که جریان خطوط و تلفات کل شبکه تا پیش از یافتن ولتاژ کلیه شین‌ها مشخص نیست، تعیین توان اکتیو و راکتیو تمامی شین‌ها به‌طور هم‌زمان اصل بقای انرژی را نقض می‌کند؛ لذا توان شین مرجع مجهول و ولتاژ آن مرجع (1∠0°) قرار داده می‌شود.'
+      },
+      {
+        q: '۲. در روش گوس-سایدل (GS)، در صورتی که توان راکتیو محاسبه‌شده یک شین PVB از حد فوقانی Q_max تجاوز کند، الگوریتم چه اقدامی انجام می‌دهد؟',
+        opts: [
+          'الگوریتم متوقف شده و شبکه ناپایدار اعلام می‌شود.',
+          'توان راکتیو در مقدار Q_max تثبیت شده و شین در آن تکرار به PQB تبدیل می‌گردد.',
+          'زاویه ولتاژ شین صفر قرار داده می‌شود.'
+        ],
+        ans: 1,
+        exp: 'مطابق عملکرد محدودکننده AVR در نیروگاه، با رسیدن به سقف تولید توان راکتیو، دیگر امکان تثبیت دامنه ولتاژ در V_sp وجود ندارد؛ بنابراین Q_i = Q_max تثبیت شده و دامنه ولتاژ همانند شین PQB محاسبه می‌گردد.'
+      },
+      {
+        q: '۳. چرا در مختصات دکارتی (NR#1) نمی‌توان معادلات پخش بار را به صورت دکوپله (DNR) حل نمود؟',
+        opts: [
+          'زیرا در مختصات دکارتی ماتریس ژاکوبین مربعی نیست.',
+          'زیرا مؤلفه‌های حقیقی (E) و موهومی (F) ولتاژ هر دو کوپلاژ قوی با هر دو توان اکتیو و راکتیو دارند.',
+          'زیرا روش نیوتن-رافسون در مختصات دکارتی همگرا نمی‌شود.'
+        ],
+        ans: 1,
+        exp: 'جداسازی فیزیکی (P با δ و Q با |V|) مختص نمایش قطبی ولتاژ است؛ در نمایش دکارتی، زیرماتریس‌های غیرقطری J₂ و J₃ به سمت صفر میل نمی‌کنند.'
+      },
+      {
+        q: '۴. کدام شرط زیر برای اعتبار فرض صفر شدن زیرماتریس‌های غیرقطری در DNR و همگرایی مناسب FDNR حیاتی است؟',
+        opts: [
+          'بزرگ بودن نسبت راکتانس به مقاومت خطوط انتقال (X/R ≫ 1) و کوچک بودن اختلاف زاویه شین‌های مجاور.',
+          'صفر بودن توان راکتیو تمامی بارهای شبکه.',
+          'برابر بودن مقاومت و راکتانس در کلیه خطوط (R = X).'
+        ],
+        ans: 0,
+        exp: 'درایه‌های غیرقطری شامل ترکیب G cos(Δδ) + B sin(Δδ) هستند؛ تنها زمانی هر دو جمله ناچیز می‌شوند که هم X/R بزرگ (G ≈ 0) و هم Δδ کوچک (sin Δδ ≈ 0) باشد.'
+      },
+      {
+        q: '۵. کدام عبارت درباره پخش بار دی‌سی (DCPF) صحیح است؟',
+        opts: [
+          'تلفات اهمی خطوط و پروفیل دامنه ولتاژ را با دقت بالا محاسبه می‌کند.',
+          'بر اساس فرضیات خطی‌سازی، دستگاه معادلات به فرم [P] = [B][δ] درآمده و بدون نیاز به تکرار، توان اکتیو خطوط را تخمین می‌زند.',
+          'صرفاً برای شبکه‌های جریان مستقیم (HVDC) قابل استفاده است.'
+        ],
+        ans: 1,
+        exp: 'شبکه ذاتاً AC سه‌فاز است؛ اما به دلیل خطی‌سازی معادلات (V=1، R=0، Y_c=0 و sin Δδ ≈ Δδ)، همانند مدارهای مقاومتی DC در یک گام مستقیم و بدون تکرار حل می‌شود.'
+      }
+    ];
+
+    const answeredSet = new Set();
+    let totalScore = 0;
+
+    function buildQuiz() {
+      const root = document.getElementById('quiz-root');
+      root.innerHTML = '';
+      QUESTIONS.forEach((item, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700';
+        card.innerHTML = `
+          <div class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-3">${item.q}</div>
+          <div class="space-y-2">
+            ${item.opts.map((opt, oIdx) => `
+              <button id="qz-${qIdx}-${oIdx}" onclick="checkQuiz(${qIdx}, ${oIdx})"
+                class="w-full text-right text-xs sm:text-sm p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 hover:border-blue-500 text-slate-700 dark:text-slate-200 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="qz-exp-${qIdx}" class="hidden mt-3 p-3 rounded-xl text-xs leading-6"></div>
+        `;
+        root.appendChild(card);
+      });
+    }
+
+    function checkQuiz(qIdx, oIdx) {
+      if (answeredSet.has(qIdx)) return;
+      answeredSet.add(qIdx);
+      const item = QUESTIONS[qIdx];
+      const ok = oIdx === item.ans;
+      if (ok) totalScore++;
+      document.getElementById('quiz-score-badge').textContent = `امتیاز: ${totalScore} از ${QUESTIONS.length}`;
+
+      item.opts.forEach((_, idx) => {
+        const btn = document.getElementById(`qz-${qIdx}-${idx}`);
+        btn.disabled = true;
+        if (idx === item.ans) {
+          btn.className = 'w-full text-right text-xs sm:text-sm p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/40 border border-emerald-500 text-emerald-800 dark:text-emerald-200 font-bold';
+        } else if (idx === oIdx && !ok) {
+          btn.className = 'w-full text-right text-xs sm:text-sm p-3 rounded-xl bg-rose-50 dark:bg-rose-900/40 border border-rose-500 text-rose-800 dark:text-rose-200';
+        } else {
+          btn.className = 'w-full text-right text-xs sm:text-sm p-3 rounded-xl bg-slate-50 dark:bg-slate-800/30 border border-slate-200 dark:border-slate-800 text-slate-400';
+        }
+      });
+
+      const exp = document.getElementById(`qz-exp-${qIdx}`);
+      exp.classList.remove('hidden');
+      exp.className = `mt-3 p-3 rounded-xl text-xs leading-6 ${
+        ok
+          ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800'
+          : 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800'
+      }`;
+      exp.textContent = (ok ? '✓ پاسخ صحیح: ' : 'توضیح علمی: ') + item.exp;
+    }
+
+    // =========================================================================
+    // EVENT BINDING & ANIMATION LOOP
+    // =========================================================================
+    function bindAllControls() {
+      document.getElementById('slider-nl-p').addEventListener('input', e => {
+        nlState.pTarget = parseFloat(e.target.value);
+        document.getElementById('val-nl-p').textContent = `${nlState.pTarget.toFixed(2)} pu`;
+        resetNonlinearDemo();
+      });
+
+      document.getElementById('slider-gs-alpha').addEventListener('input', e => {
+        gsAlpha = parseFloat(e.target.value);
+        updateGsLab();
+      });
+
+      document.getElementById('dnr-sl-xr').addEventListener('input', e => {
+        dnrState.xr = parseFloat(e.target.value);
+        updateDnrMath();
+      });
+      document.getElementById('dnr-sl-d').addEventListener('input', e => {
+        dnrState.deltaDeg = parseFloat(e.target.value);
+        updateDnrMath();
+      });
+      document.getElementById('dnr-sl-v').addEventListener('input', e => {
+        dnrState.v2 = parseFloat(e.target.value);
+        updateDnrMath();
+      });
+
+      document.getElementById('dc-sl-p2').addEventListener('input', e => {
+        dcState.p2 = parseFloat(e.target.value);
+        updateDcpf();
+      });
+      document.getElementById('dc-sl-p3').addEventListener('input', e => {
+        dcState.p3 = parseFloat(e.target.value);
+        updateDcpf();
+      });
+      document.getElementById('dc-sl-x12').addEventListener('input', e => {
+        dcState.x12 = parseFloat(e.target.value);
+        updateDcpf();
+      });
+      document.getElementById('dc-sl-x13').addEventListener('input', e => {
+        dcState.x13 = parseFloat(e.target.value);
+        updateDcpf();
+      });
+      document.getElementById('dc-sl-x23').addEventListener('input', e => {
+        dcState.x23 = parseFloat(e.target.value);
+        updateDcpf();
+      });
+
+      window.addEventListener('scroll', handleScroll, { passive: true });
+      window.addEventListener('resize', redrawAllStaticCanvases);
+    }
+
+    function redrawAllStaticCanvases() {
+      drawNonlinearCanvas();
+      updateGsLab();
+      drawDcpfErrorChart();
+    }
+
+    function animate() {
+      animTick += 0.03;
+      drawDnrCanvas();
+      drawDcpfNetwork();
+      requestAnimationFrame(animate);
+    }
+
+    window.onload = function () {
+      bindAllControls();
+      renderStaticMath();
+      selectBusType('slb');
+      updateYbusMatrix();
+      drawNonlinearCanvas();
+      updateGsLab();
+      selectNrTab(1);
+      updateDnrMath();
+      updateFdnrDisplay();
+      updateDcpf();
+      buildQuiz();
+      handleScroll();
+      animate();
+    };
+  </script>
+</body>
+</html>
